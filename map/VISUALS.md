@@ -24,3 +24,18 @@
 - 7: https://mistralaiblackforestprod.blob.core.windows.net/images/pruna/55d4/8038/-1a5/3-447d-b8ef-42371f44945f/image.jpg
 - 8: https://mistralaiblackforestprod.blob.core.windows.net/images/pruna/2117/86cc/-1f8/8-4371-9da3-50f05c874015/image.jpg
 - 9: https://mistralaiblackforestprod.blob.core.windows.net/images/pruna/b193/8a75/-297/b-4d53-98cd-e164a7fdcbdf/image.jpg
+
+## Final Design Diagrams (PNG, permanent - expire nahi honge)
+
+Full game design ke final PNG diagrams `design/` folder me hain:
+
+| File | Kya hai |
+|---|---|
+| `design/01-map-layout.png` | Pura map top-down: 4 zones (Meadow/Desert/Arctic/Lava) + center strip shops + 6 bases |
+| `design/02-base-building.png` | Base tower 3 buildings ka upgrade path (8-9-10 places) + name billboard top roof |
+| `design/03-core-loop.png` | Core gameplay loop + steal/carry rules + security guardian rules |
+| `design/04-day-night.png` | 4 min day + 10 sec night cycle: zone gates, turbo hatch, egg wave |
+| `design/05-session-save.png` | 15-min match timeline + kya save hota hai (cloud) vs kya reset |
+| `design/06-economy.png` | Income formula + saare shops + speed upgrade EXP table + trails |
+| `design/07-pets-guardian.png` | Rarities + 8 egg types/zone + hatch/mutation + guardian chase aur catch |
+| `design/08-admin-startscreen.png` | Start screen leaderboard (200 players) + admin speed panel + HUD |

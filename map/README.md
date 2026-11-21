@@ -106,7 +106,33 @@ NIGHT END = EGG WAVE:
 - Zone complete + full dex = rewards + "EXPLORER" title
 - Bonus tab: Danda knockouts counter
 
-## 12. Build Order (mailed from blank map)
+## 12. Session System (15-Minute Matches + Persistent Progress)
+
+```
+0:00   Match start (fresh egg wave)
+0-14   Day/Night cycles (~3.5 cycles)
+13:00  WARNING: "2 MIN BACHE — pets base me rakho!"
+14:00  FINAL WAVE + double income minute (climax 💰)
+15:00  MATCH END → SAVE → new match auto-start
+```
+
+### Persistence (Player Cloud Storage)
+
+| Data | Save? |
+|---|---|
+| Pets + levels + mutations | ✅ PERMANENT (kabhi reset nahi) |
+| Coins | ✅ PERMANENT |
+| Base tower upgrades (capacity) | ✅ PERMANENT |
+| Trails + Speed Lv + EXP | ✅ PERMANENT |
+| Collection Dex + badges | ✅ PERMANENT |
+| Zone eggs | ❌ Reset har match (fresh wave) |
+| Stolen pets | ⚠️ Match-scoped — end pe owner ko wapas |
+
+- Permanent transfer sirf TRADE/Bank se (consent-based)
+- Save trigger: On Phase End / Match End → Save Variable → Player Cloud Storage
+- Load trigger: On Game Start → Load Variable
+
+## 13. Build Order (mailed from blank map)
 
 1. Ground + zones (100×40 patches) + center strip + 6 base plots
 2. Core loop: egg pickup → hatch → deposit → income
@@ -119,7 +145,7 @@ NIGHT END = EGG WAVE:
 9. Fusion machine (3 same pets → 1 upgraded: +10% mutation chance)
 10. Polish (effects on rare events only, <800 objects, 1 global loop) → Publish
 
-## 13. Performance Rules
+## 14. Performance Rules
 
 - Max 800–1500 objects
 - ONE global loop script (merge timers)
