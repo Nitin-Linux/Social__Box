@@ -1,0 +1,228 @@
+"""JARVIS personal AI platform.
+
+- Signup/Login (passwords hashed)
+- Every user gets an isolated data section (all DB queries are user_id scoped)
+- Memory panel: saved notes are injected into every AI reply ("training")
+- Safety layer: illegal/harmful requests are refused
+"""
+
+import os
+import sqlite3
+from datetime import datetime
+from functools import wraps
+
+from flask import (
+    Flask,
+    g,
+    jsonify,
+    render_template,
+    request,
+    session,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from brain import get_engine, respond
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("JARVIS_SECRET", os.urandom(32).hex())
+DB_PATH = os.environ.get("JARVIS_DB", os.path.join(os.path.dirname(__file__), "jarvis.db"))
+
+_engine = get_engine()
+
+
+def db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(_exc):
+    db_obj = g.pop("db", None)
+    if db_obj is not None:
+        db_obj.close()
+
+
+def init_db():
+    con = sqlite3.connect(DB_PATH)
+    con.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS chats (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS memories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_chats_user ON chats(user_id);
+        CREATE INDEX IF NOT EXISTS idx_memories_user ON memories(user_id);
+        """
+    )
+    con.commit()
+    con.close()
+
+
+def login_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return jsonify({"error": "login_required"}), 401
+        return f(*args, **kwargs)
+
+    return wrapper
+
+
+def current_memory():
+    rows = db().execute(
+        "SELECT content FROM memories WHERE user_id = ? ORDER BY created_at DESC LIMIT 20",
+        (session["user_id"],),
+    ).fetchall()
+    return "\n".join(f"- {r['content']}" for r in rows)
+
+
+@app.route("/")
+def index():
+    if "user_id" in session:
+        user = db().execute("SELECT username FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+        return render_template("index.html", username=user["username"] if user else "Sir")
+    return render_template("index.html", username=None)
+
+
+@app.route("/api/signup", methods=["POST"])
+def signup():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip().lower()
+    password = data.get("password") or ""
+    if not (3 <= len(username) <= 20) or len(password) < 6:
+        return jsonify({"error": "Username 3-20 chars aur password 6+ chars hona chahiye"}), 400
+    try:
+        db().execute(
+            "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
+            (username, generate_password_hash(password), datetime.utcnow().isoformat()),
+        )
+        db().commit()
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "Ye username already taken hai"}), 400
+    row = db().execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+    session["user_id"] = row["id"]
+    session.permanent = True
+    return jsonify({"ok": True})
+
+
+@app.route("/api/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip().lower()
+    password = data.get("password") or ""
+    row = db().execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+    if not row or not check_password_hash(row["password_hash"], password):
+        return jsonify({"error": "Galat username ya password"}), 401
+    session["user_id"] = row["id"]
+    session.permanent = True
+    return jsonify({"ok": True})
+
+
+@app.route("/api/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/history", methods=["GET"])
+@login_required
+def history():
+    rows = db().execute(
+        "SELECT role, content, created_at FROM chats WHERE user_id = ? ORDER BY id ASC LIMIT 200",
+        (session["user_id"],),
+    ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/chat", methods=["POST"])
+@login_required
+def chat():
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "Empty message"}), 400
+    if len(message) > 2000:
+        return jsonify({"error": "Message too long"}), 400
+
+    now = datetime.utcnow().isoformat()
+    con = db()
+    con.execute("INSERT INTO chats (user_id, role, content, created_at) VALUES (?, 'user', ?, ?)", (session["user_id"], message, now))
+
+    rows = con.execute(
+        "SELECT role, content FROM chats WHERE user_id = ? ORDER BY id DESC LIMIT 12",
+        (session["user_id"],),
+    ).fetchall()
+    history = [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
+
+    reply = respond(_engine, history, current_memory())
+    con.execute("INSERT INTO chats (user_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)", (session["user_id"], reply, now))
+    con.commit()
+    return jsonify({"reply": reply})
+
+
+@app.route("/api/memories", methods=["GET"])
+@login_required
+def memories():
+    rows = db().execute(
+        "SELECT id, content, created_at FROM memories WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+        (session["user_id"],),
+    ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/memories", methods=["POST"])
+@login_required
+def add_memory():
+    data = request.get_json(silent=True) or {}
+    content = (data.get("content") or "").strip()
+    if not content or len(content) > 500:
+        return jsonify({"error": "Note 1-500 chars"}), 400
+    con = db()
+    con.execute(
+        "INSERT INTO memories (user_id, content, created_at) VALUES (?, ?, ?)",
+        (session["user_id"], content, datetime.utcnow().isoformat()),
+    )
+    con.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/memories/<int:memory_id>", methods=["DELETE"])
+@login_required
+def delete_memory(memory_id):
+    con = db()
+    con.execute("DELETE FROM memories WHERE id = ? AND user_id = ?", (memory_id, session["user_id"]))
+    con.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/clear", methods=["POST"])
+@login_required
+def clear():
+    con = db()
+    con.execute("DELETE FROM chats WHERE user_id = ?", (session["user_id"],))
+    con.commit()
+    return jsonify({"ok": True})
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)

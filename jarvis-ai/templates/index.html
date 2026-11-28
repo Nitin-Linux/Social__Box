@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. — Personal AI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="hud-bg" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="reactor"><span class="reactor-core"></span></div>
+    <div>
+      <h1>J.A.R.V.I.S.</h1>
+      <p class="tagline">Just A Rather Very Intelligent System</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    {% if username %}
+      <span class="user-chip" id="userChip">{{ username }}</span>
+      <button class="btn ghost" id="btnLogout">Logout</button>
+    {% else %}
+      <button class="btn ghost" id="btnLoginOpen">Login</button>
+      <button class="btn primary" id="btnSignupOpen">Sign Up</button>
+    {% endif %}
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <button class="btn primary wide" id="btnNewChat">＋ New Chat</button>
+    <button class="btn ghost wide" id="btnMemory">🧠 Memory (Training)</button>
+    <button class="btn ghost wide" id="btnClear">🗑 Clear Chat</button>
+    <button class="btn ghost wide" id="btnSpeakToggle">🔊 Voice: OFF</button>
+    <div class="side-note">
+      <p class="status-line"><span class="dot"></span> All systems operational</p>
+      <p class="mini">Safety layer: ACTIVE<br>Per-user data isolation: ACTIVE</p>
+    </div>
+  </aside>
+
+  <section class="chat-panel">
+    <div class="chat-window" id="chatWindow">
+      <div class="msg jarvis welcome">
+        <div class="avatar">J</div>
+        <div class="bubble">Good to see you, sir. System online — boliye, kya madad karun?</div>
+      </div>
+    </div>
+    <form class="input-bar" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" placeholder="Message JARVIS..." maxlength="2000">
+      <button type="button" class="btn icon" id="btnMic" title="Voice input">🎙</button>
+      <button type="submit" class="btn send" title="Send">➤</button>
+    </form>
+  </section>
+</main>
+
+<!-- Auth modal -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-card">
+    <h2 id="authTitle">Login</h2>
+    <p class="mini" id="authModeHint"></p>
+    <label>Username
+      <input type="text" id="authUser" maxlength="20" placeholder="e.g. nitin">
+    </label>
+    <label>Password
+      <input type="password" id="authPass" placeholder="min 6 characters">
+    </label>
+    <p class="error" id="authError"></p>
+    <div class="modal-actions">
+      <button class="btn primary" id="authSubmit">Login</button>
+      <button class="btn ghost" id="authSwitch">New user? Sign up</button>
+      <button class="btn ghost" id="authClose">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Memory modal -->
+<div class="modal" id="memoryModal" hidden>
+  <div class="modal-card wide-card">
+    <h2>🧠 Memory / Training</h2>
+    <p class="mini">Yahan jo bhi save karoge, JARVIS har reply mein wo yaad rakhega — yahi tera AI ko "train" karna hai.</p>
+    <div class="mem-add">
+      <input type="text" id="memInput" maxlength="500" placeholder="e.g. Mera naam Nitin hai, main coding seekh raha hoon">
+      <button class="btn primary" id="memAdd">Save</button>
+    </div>
+    <ul class="mem-list" id="memList"></ul>
+    <div class="modal-actions">
+      <button class="btn ghost" id="memClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const IS_LOGGED_IN = {{ 'true' if username else 'false' }};
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
