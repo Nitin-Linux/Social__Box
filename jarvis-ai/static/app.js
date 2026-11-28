@@ -281,7 +281,7 @@ async function runDiagnostics() {
     diagItem("CPU cores", navigator.hardwareConcurrency || "?") +
     diagItem("Screen", `${screen.width}×${screen.height}`) +
     diagItem("Platform", navigator.platform || "unknown");
-  if (navigator.getBattery || navigator.getBattery === undefined) {
+  if (navigator.getBattery) {
     try {
       const batt = await navigator.getBattery();
       grid.innerHTML += diagItem("Battery", `${Math.round(batt.level * 100)}%${batt.charging ? " (charging)" : ""}`);
@@ -293,6 +293,12 @@ async function runDiagnostics() {
 
 /* ---------- boot sequence ---------- */
 (function bootSequence() {
+  const overlay = $("bootOverlay");
+  if (sessionStorage.getItem("booted")) {
+    overlay.classList.add("done");
+    return;
+  }
+  sessionStorage.setItem("booted", "1");
   const lines = [
     "Importing preferences...",
     "Calibrating audio interface...",
@@ -307,9 +313,9 @@ async function runDiagnostics() {
       d.className = "ok";
       d.textContent = l;
       box.appendChild(d);
-    }, 350 + i * 420);
+    }, 200 + i * 200);
   });
-  setTimeout(() => $("bootOverlay").classList.add("done"), 350 + lines.length * 420 + 500);
+  setTimeout(() => overlay.classList.add("done"), 200 + lines.length * 200 + 350);
 })();
 
 $("btnNewChat").addEventListener("click", () => {
@@ -323,54 +329,6 @@ $("btnClear").addEventListener("click", async () => {
   await fetch("/api/clear", { method: "POST" });
   chatWindow.innerHTML = "";
   bubble("jarvis", "Chat history wipe ho gayi, sir.");
-});
-
-/* ---------- memory ---------- */
-const memoryModal = $("memoryModal");
-
-$("btnMemory").addEventListener("click", () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
-  memoryModal.hidden = false;
-  loadMemories();
-});
-$("memClose").addEventListener("click", () => (memoryModal.hidden = true));
-
-async function loadMemories() {
-  const res = await fetch("/api/memories");
-  if (!res.ok) return;
-  const items = await res.json();
-  const list = $("memList");
-  list.innerHTML = "";
-  if (!items.length) list.innerHTML = '<li style="justify-content:center;color:#6f93a8">Abhi koi memory save nahi hai</li>';
-  items.forEach((m) => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-    span.textContent = m.content;
-    const del = document.createElement("button");
-    del.className = "mem-del";
-    del.textContent = "✕";
-    del.title = "Delete";
-    del.addEventListener("click", async () => {
-      await fetch(`/api/memories/${m.id}`, { method: "DELETE" });
-      loadMemories();
-    });
-    li.append(span, del);
-    list.appendChild(li);
-  });
-}
-
-$("memAdd").addEventListener("click", async () => {
-  const content = $("memInput").value.trim();
-  if (!content) return;
-  const res = await fetch("/api/memories", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content }),
-  });
-  if (res.ok) {
-    $("memInput").value = "";
-    loadMemories();
-  }
 });
 
 /* ---------- code lab ---------- */
