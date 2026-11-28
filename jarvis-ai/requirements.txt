@@ -1,2 +1,2 @@
 flask>=3.0
-./wheels/llama_cpp_python-0.3.38-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+./wheels/llama_cpp_python-0.3.38-py3-none-manylinux2014_x86_64.whl
