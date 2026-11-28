@@ -42,7 +42,6 @@
 <main class="layout">
   <aside class="sidebar" id="sidebar">
     <button class="btn primary wide" id="btnNewChat">＋ New Chat</button>
-    <button class="btn ghost wide" id="btnMemory">🧠 Memory (Training)</button>
     <button class="btn ghost wide" id="btnCode">💻 Code Lab</button>
     <button class="btn ghost wide" id="btnDiag">🩺 Diagnostics</button>
     <button class="btn ghost wide" id="btnClear">🗑 Clear Chat</button>
@@ -130,22 +129,6 @@
     <pre class="code-out" id="codeOut">Output yahan dikhega...</pre>
     <h3 class="know-title">📚 Knowledge (jo JARVIS ne seekha)</h3>
     <ul class="mem-list" id="knowList"></ul>
-  </div>
-</div>
-
-<!-- Memory modal -->
-<div class="modal" id="memoryModal" hidden>
-  <div class="modal-card wide-card">
-    <h2>🧠 Memory / Training</h2>
-    <p class="mini">Yahan jo bhi save karoge, JARVIS har reply mein wo yaad rakhega — yahi tera AI ko "train" karna hai.</p>
-    <div class="mem-add">
-      <input type="text" id="memInput" maxlength="500" placeholder="e.g. Mera naam Nitin hai, main coding seekh raha hoon">
-      <button class="btn primary" id="memAdd">Save</button>
-    </div>
-    <ul class="mem-list" id="memList"></ul>
-    <div class="modal-actions">
-      <button class="btn ghost" id="memClose">Close</button>
-    </div>
   </div>
 </div>
 
