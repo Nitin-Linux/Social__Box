@@ -18,7 +18,14 @@ jobs:
           node-version: "20"
       - name: Deploy to Vercel
         working-directory: jarvis-ai
-        run: npx vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tee deploy.log
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ]; then
+            echo "ERROR: VERCEL_TOKEN secret khali/missing hai!"
+            exit 1
+          fi
+          npx vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tee deploy.log
       - name: Show deployed URL
         working-directory: jarvis-ai
         run: |
