@@ -1,14 +1,15 @@
-/* JARVIS UI logic: auth, chat, memory, voice */
+/* JARVIS UI logic: voice-to-voice chat, auth, memory, code lab */
 const $ = (id) => document.getElementById(id);
 const chatWindow = $("chatWindow");
-const chatInput = $("chatInput");
+const voiceStatus = $("voiceStatus");
+const micBtn = $("btnLive");
 
 function bubble(role, text, cls = "") {
   const div = document.createElement("div");
   div.className = `msg ${role === "user" ? "user" : "jarvis"}`;
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = role === "user" ? (IS_LOGGED_IN ? $("userChip")?.textContent?.[0]?.toUpperCase() || "U" : "U") : "J";
+  avatar.textContent = role === "user" ? "U" : "J";
   const b = document.createElement("div");
   b.className = "bubble" + (cls ? " " + cls : "");
   b.textContent = text;
@@ -38,6 +39,7 @@ function openAuth(mode) {
   $("authSwitch").textContent = mode === "login" ? "New user? Sign up" : "Already have account? Login";
   $("authError").textContent = "";
   authModal.hidden = false;
+  stopListening();
 }
 
 $("btnLoginOpen")?.addEventListener("click", () => openAuth("login"));
@@ -63,15 +65,110 @@ $("btnLogout")?.addEventListener("click", async () => {
   location.reload();
 });
 
-/* ---------- chat ---------- */
-let speakEnabled = false;
+/* ---------- voice engine ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let liveMode = false;
+let speaking = false;
+let listening = false;
+let rec = null;
+const diagModal = $("diagModal");
 
-$("chatForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+function setStatus(text, cls = "") {
+  voiceStatus.textContent = text;
+  voiceStatus.className = "voice-status" + (cls ? " " + cls : "");
+}
+
+function speak(text, onDone) {
+  if (!("speechSynthesis" in window)) {
+    onDone && onDone();
+    return;
+  }
+  speaking = true;
+  stopListening();
+  setStatus("JARVIS bol raha hai...", "speaking");
+  const u = new SpeechSynthesisUtterance(text.replace(/\*\*/g, "").replace(/```[\s\S]*?```/g, "code run ho gaya, result screen pe hai"));
+  u.lang = voiceLang;
+  u.rate = 1;
+  u.onend = () => {
+    speaking = false;
+    onDone && onDone();
+  };
+  u.onerror = () => {
+    speaking = false;
+    onDone && onDone();
+  };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function startListening() {
+  if (!SR) {
+    setStatus("Is browser mein voice supported nahi (Chrome use karo)");
+    return;
+  }
+  if (listening || speaking || authModal.hidden === false) return;
+  rec = new SR();
+  rec.lang = voiceLang;
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => {
+    listening = true;
+    micBtn.classList.add("live");
+    setStatus("Sun raha hoon... bolo", "listening");
+  };
+  rec.onresult = (e) => {
+    const text = e.results[0][0].transcript.trim();
+    if (text) sendMessage(text);
+  };
+  rec.onerror = (e) => {
+    if (e.error === "not-allowed") {
+      setStatus("Mic permission chahiye — browser settings mein allow karo");
+      liveMode = false;
+      micBtn.classList.remove("live");
+    }
+  };
+  rec.onend = () => {
+    listening = false;
+    micBtn.classList.remove("live");
+    if (liveMode && !speaking) {
+      setStatus("Sun raha hoon... bolo", "listening");
+      setTimeout(() => startListening(), 300);
+    } else if (!speaking) {
+      setStatus("Voice ready");
+    }
+  };
+  try {
+    rec.start();
+  } catch {}
+}
+
+function stopListening() {
+  if (rec) {
+    try { rec.abort(); } catch {}
+    rec = null;
+  }
+  listening = false;
+  micBtn.classList.remove("live");
+}
+
+micBtn.addEventListener("click", () => {
   if (!IS_LOGGED_IN) return openAuth("login");
-  const text = chatInput.value.trim();
-  if (!text) return;
-  chatInput.value = "";
+  if (!SR) {
+    alert("Voice ke liye Chrome browser use karo (Android pe default Chrome chalega)");
+    return;
+  }
+  liveMode = !liveMode;
+  if (liveMode) {
+    setStatus("Live Mode ON", "listening");
+    startListening();
+  } else {
+    stopListening();
+    setStatus("Live Mode OFF");
+  }
+});
+
+/* ---------- chat ---------- */
+async function sendMessage(text) {
   bubble("user", text);
   const t = typingBubble();
   try {
@@ -84,7 +181,10 @@ $("chatForm").addEventListener("submit", async (e) => {
     t.remove();
     if (res.ok) {
       bubble("jarvis", data.reply);
-      if (speakEnabled) speak(data.reply);
+      speak(data.reply, () => {
+        if (liveMode) setTimeout(() => startListening(), 400);
+        else setStatus("Voice ready");
+      });
     } else if (res.status === 401) {
       openAuth("login");
     } else {
@@ -94,7 +194,16 @@ $("chatForm").addEventListener("submit", async (e) => {
     t.remove();
     bubble("jarvis", "Network error, sir.", "refusal");
   }
-});
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return "Late night, sir.";
+  if (h < 12) return "Good morning, sir.";
+  if (h < 17) return "Good afternoon, sir.";
+  if (h < 21) return "Good evening, sir.";
+  return "Good night, sir.";
+}
 
 function loadHistory() {
   if (!IS_LOGGED_IN) return;
@@ -103,18 +212,109 @@ function loadHistory() {
     .then((rows) => {
       chatWindow.innerHTML = "";
       if (!rows.length) {
-        bubble("jarvis", "Good to see you, sir. System online — boliye, kya madad karun?");
+        bubble("jarvis", `${greeting()} System online — mic dabao aur bolo.`);
         return;
       }
-      rows.forEach((r) => bubble(r.role, r.content, r.role === "assistant" ? "" : ""));
+      rows.forEach((r) => bubble(r.role, r.content));
       chatWindow.scrollTop = chatWindow.scrollHeight;
     });
 }
 loadHistory();
 
+/* ---------- settings (personality + language) ---------- */
+let personality = "jarvis";
+let voiceLang = "hi-IN";
+
+function applyLang() {
+  if (rec) rec.lang = voiceLang;
+}
+
+async function loadSettings() {
+  if (!IS_LOGGED_IN) return;
+  const res = await fetch("/api/settings");
+  if (!res.ok) return;
+  const s = await res.json();
+  personality = s.personality || "jarvis";
+  voiceLang = s.voice_lang || "hi-IN";
+  $("selPersonality").value = personality;
+  $("selLang").value = voiceLang;
+}
+loadSettings();
+
+$("selPersonality").addEventListener("change", async (e) => {
+  personality = e.target.value;
+  await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ personality, voice_lang: voiceLang }),
+  });
+  bubble("jarvis", personality === "friday" ? "FRIDAY mode active. Seedha kaam, no bakwaas." : "JARVIS mode re-activated, sir. At your service.");
+});
+
+$("selLang").addEventListener("change", async (e) => {
+  voiceLang = e.target.value;
+  applyLang();
+  await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ personality, voice_lang: voiceLang }),
+  });
+});
+
+/* ---------- diagnostics ---------- */
+$("btnDiag").addEventListener("click", () => {
+  if (!IS_LOGGED_IN) return openAuth("login");
+  diagModal.hidden = false;
+  runDiagnostics();
+});
+$("diagClose").addEventListener("click", () => (diagModal.hidden = true));
+
+function diagItem(label, value) {
+  return `<div class="diag-item"><b>${value}</b>${label}</div>`;
+}
+
+async function runDiagnostics() {
+  const grid = $("diagGrid");
+  grid.innerHTML = diagItem("System status", "All systems green") +
+    diagItem("Time", new Date().toLocaleString("hi-IN")) +
+    diagItem("Network", navigator.onLine ? "Online" : "Offline") +
+    diagItem("CPU cores", navigator.hardwareConcurrency || "?") +
+    diagItem("Screen", `${screen.width}×${screen.height}`) +
+    diagItem("Platform", navigator.platform || "unknown");
+  if (navigator.getBattery || navigator.getBattery === undefined) {
+    try {
+      const batt = await navigator.getBattery();
+      grid.innerHTML += diagItem("Battery", `${Math.round(batt.level * 100)}%${batt.charging ? " (charging)" : ""}`);
+    } catch {}
+  }
+  const conn = navigator.connection;
+  if (conn) grid.innerHTML += diagItem("Connection", conn.effectiveType || "?");
+}
+
+/* ---------- boot sequence ---------- */
+(function bootSequence() {
+  const lines = [
+    "Importing preferences...",
+    "Calibrating audio interface...",
+    "Safety protocols... LOCKED",
+    "User data vault... SECURE",
+    "All systems operational",
+  ];
+  const box = $("bootLines");
+  lines.forEach((l, i) => {
+    setTimeout(() => {
+      const d = document.createElement("div");
+      d.className = "ok";
+      d.textContent = l;
+      box.appendChild(d);
+    }, 350 + i * 420);
+  });
+  setTimeout(() => $("bootOverlay").classList.add("done"), 350 + lines.length * 420 + 500);
+})();
+
 $("btnNewChat").addEventListener("click", () => {
   chatWindow.innerHTML = "";
-  bubble("jarvis", "Naya chat session shuru, sir. Boliye?");
+  bubble("jarvis", "Naya chat session shuru, sir. Mic dabao aur boliye.");
 });
 
 $("btnClear").addEventListener("click", async () => {
@@ -173,26 +373,49 @@ $("memAdd").addEventListener("click", async () => {
   }
 });
 
-/* ---------- voice ---------- */
-$("btnSpeakToggle").addEventListener("click", () => {
-  speakEnabled = !speakEnabled;
-  $("btnSpeakToggle").textContent = speakEnabled ? "🔊 Voice: ON" : "🔊 Voice: OFF";
+/* ---------- code lab ---------- */
+const codeModal = $("codeModal");
+
+$("btnCode").addEventListener("click", () => {
+  if (!IS_LOGGED_IN) return openAuth("login");
+  codeModal.hidden = false;
+  loadKnowledge();
+});
+$("codeClose").addEventListener("click", () => (codeModal.hidden = true));
+
+$("codeRun").addEventListener("click", async () => {
+  const code = $("codeText").value;
+  $("codeOut").textContent = "Running...";
+  const res = await fetch("/api/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+  });
+  const data = await res.json();
+  $("codeOut").textContent = data.output || "(no output)";
+  $("codeOut").style.color = data.ok ? "#7dffca" : "#ff5470";
+  loadKnowledge();
 });
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "hi-IN";
-  u.rate = 1;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+async function loadKnowledge() {
+  const res = await fetch("/api/knowledge");
+  if (!res.ok) return;
+  const items = await res.json();
+  const list = $("knowList");
+  list.innerHTML = "";
+  if (!items.length) list.innerHTML = '<li style="justify-content:center;color:#6f93a8">JARVIS ne abhi kuch seekha nahi</li>';
+  items.forEach((k) => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.textContent = k.fact;
+    const del = document.createElement("button");
+    del.className = "mem-del";
+    del.textContent = "✕";
+    del.addEventListener("click", async () => {
+      await fetch(`/api/knowledge/${k.id}`, { method: "DELETE" });
+      loadKnowledge();
+    });
+    li.append(span, del);
+    list.appendChild(li);
+  });
 }
-
-$("btnMic").addEventListener("click", () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert("Is browser mein voice input supported nahi hai");
-  const rec = new SR();
-  rec.lang = "hi-IN";
-  rec.onresult = (e) => (chatInput.value = e.results[0][0].transcript);
-  rec.start();
-});

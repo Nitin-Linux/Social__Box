@@ -8,6 +8,12 @@
 </head>
 <body>
 
+<div class="boot-overlay" id="bootOverlay">
+  <div class="boot-reactor"><span class="reactor-core"></span></div>
+  <h1 class="boot-title">J.A.R.V.I.S.</h1>
+  <div class="boot-lines" id="bootLines"></div>
+</div>
+
 <div class="hud-bg" aria-hidden="true">
   <div class="grid"></div>
   <div class="orb orb-1"></div>
@@ -37,8 +43,25 @@
   <aside class="sidebar" id="sidebar">
     <button class="btn primary wide" id="btnNewChat">＋ New Chat</button>
     <button class="btn ghost wide" id="btnMemory">🧠 Memory (Training)</button>
+    <button class="btn ghost wide" id="btnCode">💻 Code Lab</button>
+    <button class="btn ghost wide" id="btnDiag">🩺 Diagnostics</button>
     <button class="btn ghost wide" id="btnClear">🗑 Clear Chat</button>
-    <button class="btn ghost wide" id="btnSpeakToggle">🔊 Voice: OFF</button>
+    <div class="setting-row">
+      <label>Personality
+        <select id="selPersonality">
+          <option value="jarvis">JARVIS (witty)</option>
+          <option value="friday">FRIDAY (direct)</option>
+        </select>
+      </label>
+      <label>Voice Language
+        <select id="selLang">
+          <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="ur-PK">Urdu</option>
+        </select>
+      </label>
+    </div>
     <div class="side-note">
       <p class="status-line"><span class="dot"></span> All systems operational</p>
       <p class="mini">Safety layer: ACTIVE<br>Per-user data isolation: ACTIVE</p>
@@ -49,14 +72,17 @@
     <div class="chat-window" id="chatWindow">
       <div class="msg jarvis welcome">
         <div class="avatar">J</div>
-        <div class="bubble">Good to see you, sir. System online — boliye, kya madad karun?</div>
+        <div class="bubble">Good to see you, sir. System online — mic button dabao aur bolo, main sun raha hoon.</div>
       </div>
     </div>
-    <form class="input-bar" id="chatForm" autocomplete="off">
-      <input type="text" id="chatInput" placeholder="Message JARVIS..." maxlength="2000">
-      <button type="button" class="btn icon" id="btnMic" title="Voice input">🎙</button>
-      <button type="submit" class="btn send" title="Send">➤</button>
-    </form>
+    <div class="voice-bar">
+      <p class="voice-status" id="voiceStatus">Voice ready</p>
+      <button class="mic-btn" id="btnLive" title="Voice mode start/stop">
+        <span class="mic-ring"></span>
+        <span class="mic-core">🎙</span>
+      </button>
+      <p class="mini">Live Mode: bolke baat karo — JARVIS sunega, sochega aur bolega</p>
+    </div>
   </section>
 </main>
 
@@ -77,6 +103,33 @@
       <button class="btn ghost" id="authSwitch">New user? Sign up</button>
       <button class="btn ghost" id="authClose">Cancel</button>
     </div>
+  </div>
+</div>
+
+<!-- Diagnostics modal -->
+<div class="modal" id="diagModal" hidden>
+  <div class="modal-card">
+    <h2>🩺 Suit Diagnostics</h2>
+    <div class="diag-grid" id="diagGrid"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="diagClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Code Lab modal -->
+<div class="modal" id="codeModal" hidden>
+  <div class="modal-card wide-card">
+    <h2>💻 Code Lab — Sandbox</h2>
+    <p class="mini">Safe sandbox: import, file aur network sab blocked hai. JARVIS math ke liye khud code likhta hai aur jo seekhe wo Knowledge mein save hota hai.</p>
+    <textarea id="codeText" class="code-area" spellcheck="false" placeholder="print(2 + 2)"></textarea>
+    <div class="modal-actions">
+      <button class="btn primary" id="codeRun">▶ Run</button>
+      <button class="btn ghost" id="codeClose">Close</button>
+    </div>
+    <pre class="code-out" id="codeOut">Output yahan dikhega...</pre>
+    <h3 class="know-title">📚 Knowledge (jo JARVIS ne seekha)</h3>
+    <ul class="mem-list" id="knowList"></ul>
   </div>
 </div>
 

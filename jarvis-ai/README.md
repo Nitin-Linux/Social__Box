@@ -5,10 +5,15 @@ Tera apna AI assistant — JARVIS-style UI, multi-user, har user ka alag protect
 ## Features
 
 - 🛡 **Auth** — signup/login, passwords hashed (werkzeug), session-based
-- 🔒 **Per-user data isolation** — chats aur memories DB mein `user_id` se separated; koi user doosre ka data access nahi kar sakta
+- 🔒 **Per-user data isolation** — chats, memories, knowledge, settings sab DB mein `user_id` se separated; koi user doosre ka data access nahi kar sakta
+- 🎙 **Voice-to-voice (JARVIS style)** — typing system nahi; Live Mode mein bolo, JARVIS sunta hai, sochta hai aur bolke jawab deta hai
+- 🎭 **JARVIS + FRIDAY personalities** — witty/sarcastic JARVIS ya seedha-simpla FRIDAY, per-user saved
+- 🌐 **Multi-language voice** — Hindi, English (IN/US), Urdu (FRIDAY style)
 - 🧠 **Memory (Training)** — user notes save karo, AI har reply mein unhe yaad rakhta hai
-- 🚫 **Safety layer** — illegal/harmful requests pe polite refusal
-- 🎙 **Voice** — mic se input (browser speech recognition) + bolke jawab (TTS)
+- 💻 **Self-programming + Code Lab** — AI math ke liye khud code likhta hai, sandbox mein run karta hai, aur jo seekhe wo Knowledge mein save hota hai; user bhi apna code sandbox mein run kar sakta hai
+- 🚫 **Safety layer** — illegal/harmful requests pe polite refusal + code sandbox (no imports/network/files, timeout)
+- 🩺 **Suit Diagnostics** — battery, network, time, device status ka JARVIS-style report
+- 🚀 **Boot sequence** — startup animation with system checks
 - ⚡ **Zero API keys** — built-in brain by default; chhota open-source model (Qwen/Llama GGUF) optional
 
 ## Local Run

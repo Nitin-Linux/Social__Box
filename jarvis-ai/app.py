@@ -22,6 +22,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from brain import get_engine, respond
+from sandbox import run_code
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("JARVIS_SECRET", os.urandom(32).hex())
@@ -68,8 +69,20 @@ def init_db():
             content TEXT NOT NULL,
             created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS knowledge (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            fact TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS settings (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id),
+            personality TEXT NOT NULL DEFAULT 'jarvis',
+            voice_lang TEXT NOT NULL DEFAULT 'hi-IN'
+        );
         CREATE INDEX IF NOT EXISTS idx_chats_user ON chats(user_id);
         CREATE INDEX IF NOT EXISTS idx_memories_user ON memories(user_id);
+        CREATE INDEX IF NOT EXISTS idx_knowledge_user ON knowledge(user_id);
         """
     )
     con.commit()
@@ -92,6 +105,14 @@ def current_memory():
         (session["user_id"],),
     ).fetchall()
     return "\n".join(f"- {r['content']}" for r in rows)
+
+
+def current_knowledge():
+    rows = db().execute(
+        "SELECT fact FROM knowledge WHERE user_id = ? ORDER BY created_at DESC LIMIT 30",
+        (session["user_id"],),
+    ).fetchall()
+    return "\n".join(f"- {r['fact']}" for r in rows)
 
 
 @app.route("/")
@@ -172,10 +193,57 @@ def chat():
     ).fetchall()
     history = [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
 
-    reply = respond(_engine, history, current_memory())
+    row = con.execute("SELECT personality FROM settings WHERE user_id = ?", (session["user_id"],)).fetchone()
+    personality = row["personality"] if row else "jarvis"
+    reply = respond(_engine, history, current_memory(), learn=learn_fact, personality=personality)
     con.execute("INSERT INTO chats (user_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)", (session["user_id"], reply, now))
     con.commit()
     return jsonify({"reply": reply})
+
+
+def learn_fact(fact):
+    fact = fact.strip()[:500]
+    if fact:
+        db().execute(
+            "INSERT INTO knowledge (user_id, fact, created_at) VALUES (?, ?, ?)",
+            (session["user_id"], fact, datetime.utcnow().isoformat()),
+        )
+        db().commit()
+
+
+@app.route("/api/settings", methods=["GET"])
+@login_required
+def get_settings():
+    row = db().execute("SELECT personality, voice_lang FROM settings WHERE user_id = ?", (session["user_id"],)).fetchone()
+    if not row:
+        return jsonify({"personality": "jarvis", "voice_lang": "hi-IN"})
+    return jsonify({"personality": row["personality"], "voice_lang": row["voice_lang"]})
+
+
+@app.route("/api/settings", methods=["POST"])
+@login_required
+def save_settings():
+    data = request.get_json(silent=True) or {}
+    personality = data.get("personality") if data.get("personality") in ("jarvis", "friday") else "jarvis"
+    voice_lang = data.get("voice_lang") if data.get("voice_lang") in ("hi-IN", "en-IN", "en-US", "ur-PK") else "hi-IN"
+    con = db()
+    con.execute(
+        "INSERT INTO settings (user_id, personality, voice_lang) VALUES (?, ?, ?) "
+        "ON CONFLICT(user_id) DO UPDATE SET personality = excluded.personality, voice_lang = excluded.voice_lang",
+        (session["user_id"], personality, voice_lang),
+    )
+    con.commit()
+    return jsonify({"ok": True, "personality": personality, "voice_lang": voice_lang})
+
+
+@app.route("/api/code", methods=["POST"])
+@login_required
+def run_user_code():
+    data = request.get_json(silent=True) or {}
+    ok, output = run_code(data.get("code") or "")
+    if ok and output and output != "(no output — print() ka use karo)":
+        learn_fact(f"Code run hua, output: {output[:200]}")
+    return jsonify({"ok": ok, "output": output})
 
 
 @app.route("/api/memories", methods=["GET"])
@@ -209,6 +277,25 @@ def add_memory():
 def delete_memory(memory_id):
     con = db()
     con.execute("DELETE FROM memories WHERE id = ? AND user_id = ?", (memory_id, session["user_id"]))
+    con.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/knowledge", methods=["GET"])
+@login_required
+def knowledge():
+    rows = db().execute(
+        "SELECT id, fact, created_at FROM knowledge WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+        (session["user_id"],),
+    ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/knowledge/<int:fact_id>", methods=["DELETE"])
+@login_required
+def delete_knowledge(fact_id):
+    con = db()
+    con.execute("DELETE FROM knowledge WHERE id = ? AND user_id = ?", (fact_id, session["user_id"]))
     con.commit()
     return jsonify({"ok": True})
 
