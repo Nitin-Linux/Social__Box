@@ -1,5 +1,5 @@
 {
   "regions": ["bom1"],
-  "builds": [{ "src": "api/index.py", "use": "@vercel/python" }],
+  "builds": [{ "src": "api/index.py", "use": "@vercel/python", "config": { "includeFiles": "../models/*.gguf" } }],
   "routes": [{ "src": "/(.*)", "dest": "api/index.py" }]
 }

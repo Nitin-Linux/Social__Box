@@ -29,13 +29,7 @@
     </div>
   </div>
   <div class="top-actions">
-    {% if username %}
-      <span class="user-chip" id="userChip">{{ username }}</span>
-      <button class="btn ghost" id="btnLogout">Logout</button>
-    {% else %}
-      <button class="btn ghost" id="btnLoginOpen">Login</button>
-      <button class="btn primary" id="btnSignupOpen">Sign Up</button>
-    {% endif %}
+    <span class="user-chip" id="userChip">{{ username }}</span>
   </div>
 </header>
 
@@ -84,26 +78,6 @@
     </div>
   </section>
 </main>
-
-<!-- Auth modal -->
-<div class="modal" id="authModal" hidden>
-  <div class="modal-card">
-    <h2 id="authTitle">Login</h2>
-    <p class="mini" id="authModeHint"></p>
-    <label>Username
-      <input type="text" id="authUser" maxlength="20" placeholder="e.g. nitin">
-    </label>
-    <label>Password
-      <input type="password" id="authPass" placeholder="min 6 characters">
-    </label>
-    <p class="error" id="authError"></p>
-    <div class="modal-actions">
-      <button class="btn primary" id="authSubmit">Login</button>
-      <button class="btn ghost" id="authSwitch">New user? Sign up</button>
-      <button class="btn ghost" id="authClose">Cancel</button>
-    </div>
-  </div>
-</div>
 
 <!-- Diagnostics modal -->
 <div class="modal" id="diagModal" hidden>

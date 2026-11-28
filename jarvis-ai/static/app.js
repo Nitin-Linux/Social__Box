@@ -28,58 +28,6 @@ function typingBubble() {
   return div;
 }
 
-/* ---------- auth ---------- */
-let authMode = "login";
-const authModal = $("authModal");
-
-function openAuth(mode) {
-  authMode = mode;
-  $("authTitle").textContent = mode === "login" ? "Login" : "Create Account";
-  $("authSubmit").textContent = mode === "login" ? "Login" : "Sign Up";
-  $("authSwitch").textContent = mode === "login" ? "New user? Sign up" : "Already have account? Login";
-  $("authError").textContent = "";
-  authModal.hidden = false;
-  stopListening();
-}
-
-$("btnLoginOpen")?.addEventListener("click", () => openAuth("login"));
-$("btnSignupOpen")?.addEventListener("click", () => openAuth("signup"));
-$("authClose").addEventListener("click", () => (authModal.hidden = true));
-$("authSwitch").addEventListener("click", () => openAuth(authMode === "login" ? "signup" : "login"));
-
-$("authSubmit").addEventListener("click", async () => {
-  const btn = $("authSubmit");
-  if (btn.disabled) return;
-  btn.disabled = true;
-  try {
-    const username = $("authUser").value.trim();
-    const password = $("authPass").value;
-    const res = await fetch(`/api/${authMode}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json();
-    if (res.ok) location.reload();
-    else $("authError").textContent = data.error || "Something went wrong";
-  } catch {
-    $("authError").textContent = "Network error — dobara try karo";
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-["authUser", "authPass"].forEach((id) =>
-  $(id).addEventListener("keydown", (e) => {
-    if (e.key === "Enter") $("authSubmit").click();
-  })
-);
-
-$("btnLogout")?.addEventListener("click", async () => {
-  await fetch("/api/logout", { method: "POST" });
-  location.reload();
-});
-
 /* ---------- voice engine ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let liveMode = false;
@@ -121,7 +69,7 @@ function startListening() {
     setStatus("Is browser mein voice supported nahi (Chrome use karo)");
     return;
   }
-  if (listening || speaking || authModal.hidden === false) return;
+  if (listening || speaking) return;
   rec = new SR();
   rec.lang = voiceLang;
   rec.interimResults = false;
@@ -167,7 +115,6 @@ function stopListening() {
 }
 
 micBtn.addEventListener("click", () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
   if (!SR) {
     alert("Voice ke liye Chrome browser use karo (Android pe default Chrome chalega)");
     return;
@@ -200,8 +147,6 @@ async function sendMessage(text) {
         if (liveMode) setTimeout(() => startListening(), 400);
         else setStatus("Voice ready");
       });
-    } else if (res.status === 401) {
-      openAuth("login");
     } else {
       bubble("jarvis", data.error || "Error aaya, sir.", "refusal");
     }
@@ -278,7 +223,6 @@ $("selLang").addEventListener("change", async (e) => {
 
 /* ---------- diagnostics ---------- */
 $("btnDiag").addEventListener("click", () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
   diagModal.hidden = false;
   runDiagnostics();
 });
@@ -334,14 +278,12 @@ async function runDiagnostics() {
 })();
 
 $("btnNewChat").addEventListener("click", async () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
   chatWindow.innerHTML = "";
   bubble("jarvis", greeting() + " Naya session shuru, sir. Mic dabao aur boliye.");
   try { await fetch("/api/clear", { method: "POST" }); } catch {}
 });
 
 $("btnClear").addEventListener("click", async () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
   if (!confirm("Poori chat history delete kar dun, sir?")) return;
   await fetch("/api/clear", { method: "POST" });
   chatWindow.innerHTML = "";
@@ -352,7 +294,6 @@ $("btnClear").addEventListener("click", async () => {
 const codeModal = $("codeModal");
 
 $("btnCode").addEventListener("click", () => {
-  if (!IS_LOGGED_IN) return openAuth("login");
   codeModal.hidden = false;
   loadKnowledge();
 });
@@ -397,11 +338,11 @@ async function loadKnowledge() {
 }
 
 /* ---------- universal modal close: Escape + backdrop click ---------- */
-[authModal, diagModal, codeModal].forEach((m) => {
+[diagModal, codeModal].forEach((m) => {
   m.addEventListener("click", (e) => {
     if (e.target === m) m.hidden = true;
   });
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") [authModal, diagModal, codeModal].forEach((m) => (m.hidden = true));
+  if (e.key === "Escape") [diagModal, codeModal].forEach((m) => (m.hidden = true));
 });

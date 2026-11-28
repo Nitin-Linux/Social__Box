@@ -125,10 +125,20 @@ def current_knowledge():
 
 @app.route("/")
 def index():
-    if "user_id" in session:
-        user = db().execute("SELECT username FROM users WHERE id = ?", (session["user_id"],)).fetchone()
-        return render_template("index.html", username=user["username"] if user else "Sir")
-    return render_template("index.html", username=None)
+    if "user_id" not in session:
+        row = db().execute("SELECT id FROM users WHERE username = ?", ("guest",)).fetchone()
+        if row:
+            uid = row["id"]
+        else:
+            cur = db().execute(
+                "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
+                ("guest", generate_password_hash(os.urandom(16).hex()), datetime.utcnow().isoformat()),
+            )
+            db().commit()
+            uid = cur.lastrowid
+        session["user_id"] = uid
+    user = db().execute("SELECT username FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+    return render_template("index.html", username=user["username"] if user else "Sir")
 
 
 @app.route("/api/signup", methods=["POST"])

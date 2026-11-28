@@ -150,13 +150,18 @@ class BuiltInEngine:
         )
 
 
+def _bundled_model_path():
+    return os.path.join(os.path.dirname(__file__), "models", "jarvis-brain.gguf")
+
+
 def get_engine():
-    path = os.environ.get("JARVIS_MODEL", "")
-    if path and os.path.exists(path):
-        try:
-            return LocalModel(path)
-        except Exception:
-            pass
+    candidates = [os.environ.get("JARVIS_MODEL", ""), _bundled_model_path()]
+    for path in candidates:
+        if path and os.path.exists(path):
+            try:
+                return LocalModel(path)
+            except Exception:
+                pass
     return BuiltInEngine()
 
 
