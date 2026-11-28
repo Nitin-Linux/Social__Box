@@ -48,17 +48,32 @@ $("authClose").addEventListener("click", () => (authModal.hidden = true));
 $("authSwitch").addEventListener("click", () => openAuth(authMode === "login" ? "signup" : "login"));
 
 $("authSubmit").addEventListener("click", async () => {
-  const username = $("authUser").value.trim();
-  const password = $("authPass").value;
-  const res = await fetch(`/api/${authMode}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
-  });
-  const data = await res.json();
-  if (res.ok) location.reload();
-  else $("authError").textContent = data.error || "Something went wrong";
+  const btn = $("authSubmit");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    const username = $("authUser").value.trim();
+    const password = $("authPass").value;
+    const res = await fetch(`/api/${authMode}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+    if (res.ok) location.reload();
+    else $("authError").textContent = data.error || "Something went wrong";
+  } catch {
+    $("authError").textContent = "Network error — dobara try karo";
+  } finally {
+    btn.disabled = false;
+  }
 });
+
+["authUser", "authPass"].forEach((id) =>
+  $(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("authSubmit").click();
+  })
+);
 
 $("btnLogout")?.addEventListener("click", async () => {
   await fetch("/api/logout", { method: "POST" });
@@ -318,9 +333,11 @@ async function runDiagnostics() {
   setTimeout(() => overlay.classList.add("done"), 200 + lines.length * 200 + 350);
 })();
 
-$("btnNewChat").addEventListener("click", () => {
+$("btnNewChat").addEventListener("click", async () => {
+  if (!IS_LOGGED_IN) return openAuth("login");
   chatWindow.innerHTML = "";
-  bubble("jarvis", "Naya chat session shuru, sir. Mic dabao aur boliye.");
+  bubble("jarvis", greeting() + " Naya session shuru, sir. Mic dabao aur boliye.");
+  try { await fetch("/api/clear", { method: "POST" }); } catch {}
 });
 
 $("btnClear").addEventListener("click", async () => {
@@ -369,6 +386,7 @@ async function loadKnowledge() {
     const del = document.createElement("button");
     del.className = "mem-del";
     del.textContent = "✕";
+    del.title = "Delete";
     del.addEventListener("click", async () => {
       await fetch(`/api/knowledge/${k.id}`, { method: "DELETE" });
       loadKnowledge();
@@ -377,3 +395,13 @@ async function loadKnowledge() {
     list.appendChild(li);
   });
 }
+
+/* ---------- universal modal close: Escape + backdrop click ---------- */
+[authModal, diagModal, codeModal].forEach((m) => {
+  m.addEventListener("click", (e) => {
+    if (e.target === m) m.hidden = true;
+  });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") [authModal, diagModal, codeModal].forEach((m) => (m.hidden = true));
+});
