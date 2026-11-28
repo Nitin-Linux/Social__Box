@@ -26,7 +26,15 @@ from sandbox import run_code
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("JARVIS_SECRET", os.urandom(32).hex())
-DB_PATH = os.environ.get("JARVIS_DB", os.path.join(os.path.dirname(__file__), "jarvis.db"))
+
+
+def _default_db_path():
+    if os.environ.get("VERCEL") or os.access("/tmp", os.W_OK):
+        return "/tmp/jarvis.db"
+    return os.path.join(os.path.dirname(__file__), "jarvis.db")
+
+
+DB_PATH = os.environ.get("JARVIS_DB", _default_db_path())
 
 _engine = get_engine()
 
