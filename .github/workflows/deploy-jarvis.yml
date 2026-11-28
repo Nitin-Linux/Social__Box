@@ -1,0 +1,26 @@
+name: Deploy JARVIS to Vercel
+
+on:
+  push:
+    branches: [ai]
+    paths:
+      - "jarvis-ai/**"
+      - ".github/workflows/deploy-jarvis.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Deploy to Vercel
+        working-directory: jarvis-ai
+        run: npx vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tee deploy.log
+      - name: Show deployed URL
+        working-directory: jarvis-ai
+        run: |
+          URL=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy.log | tail -1)
+          echo "JARVIS deployed at: $URL"
