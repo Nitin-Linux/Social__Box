@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCII ART — Jarvis Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header>
+  <h1>ASCII ART STUDIO</h1>
+  <p class="sub">Pic dalo → ASCII banao → animate karo → aankhein cursor follow karein</p>
+</header>
+
+<div class="toolbar">
+  <label class="btn primary">📁 Pic Upload / Camera
+    <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+  </label>
+  <button class="btn" id="btnReplay">🔄 Reveal Replay</button>
+  <button class="btn" id="btnEyes">👁 Eyes Set: click 2 boxes</button>
+  <button class="btn" id="btnMotion">🎬 Motion: ON</button>
+  <button class="btn" id="btnColor">🎨 Cyan</button>
+  <button class="btn" id="btnSize">A+ Size</button>
+  <button class="btn" id="btnDemo">🤖 Demo Face</button>
+</div>
+
+<p class="hint" id="hint">Demo face loaded — apni pic upload karke uska magic dekho. Aankhein ke liye "Eyes Set" dabao aur aankhon pe 2 dabba banao (drag karke).</p>
+
+<div class="stage">
+  <pre id="ascii" class="cyan"></pre>
+</div>
+
+<canvas id="work" hidden></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
