@@ -76,7 +76,23 @@ function drawDemoFace(ctx, w, h) {
 }
 
 /* ---------- image → ascii grid ---------- */
-function imageToGrid(drawFn, w, h, autoEyes) {
+function demoEyes(cols, rows) {
+  const eyeW = cols * 0.1, eyeH = rows * 0.16;
+  return [
+    { x0: cols / 2 - cols * 0.19 - eyeW / 2, y0: rows / 2 - rows * 0.09 - eyeH / 2, x1: cols / 2 - cols * 0.19 + eyeW / 2, y1: rows / 2 - rows * 0.09 + eyeH / 2 },
+    { x0: cols / 2 + cols * 0.19 - eyeW / 2, y0: rows / 2 - rows * 0.09 - eyeH / 2, x1: cols / 2 + cols * 0.19 + eyeW / 2, y1: rows / 2 - rows * 0.09 + eyeH / 2 },
+  ];
+}
+
+function photoEyes(cols, rows) {
+  const eyeW = cols * 0.07, eyeH = rows * 0.09;
+  return [
+    { x0: cols * 0.48 - eyeW / 2, y0: rows * 0.30 - eyeH / 2, x1: cols * 0.48 + eyeW / 2, y1: rows * 0.30 + eyeH / 2 },
+    { x0: cols * 0.54 - eyeW / 2, y0: rows * 0.30 - eyeH / 2, x1: cols * 0.54 + eyeW / 2, y1: rows * 0.30 + eyeH / 2 },
+  ];
+}
+
+function imageToGrid(drawFn, w, h, eyesFn) {
   work.width = w;
   work.height = h;
   drawFn(wctx, w, h);
@@ -108,19 +124,30 @@ function imageToGrid(drawFn, w, h, autoEyes) {
     grid.push(row);
   }
 
-  if (autoEyes) {
-    const eyeW = cols * 0.1, eyeH = ROWS * 0.16;
-    eyeBoxes = [
-      { x0: cols / 2 - cols * 0.19 - eyeW / 2, y0: ROWS / 2 - ROWS * 0.09 - eyeH / 2, x1: cols / 2 - cols * 0.19 + eyeW / 2, y1: ROWS / 2 - ROWS * 0.09 + eyeH / 2 },
-      { x0: cols / 2 + cols * 0.19 - eyeW / 2, y0: ROWS / 2 - ROWS * 0.09 - eyeH / 2, x1: cols / 2 + cols * 0.19 + eyeW / 2, y1: ROWS / 2 - ROWS * 0.09 + eyeH / 2 },
-    ];
-  }
+  eyeBoxes = eyesFn ? eyesFn(cols, ROWS) : [];
   revealStart = performance.now();
 }
 
+/* ---------- default: user's own photo ---------- */
+function loadDefaultPhoto() {
+  const img = new Image();
+  img.onload = () => {
+    const maxW = 480;
+    const scale = Math.min(1, maxW / img.width);
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    imageToGrid((ctx, W, H) => {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+    }, w, h, photoEyes);
+    hint.textContent = "Teri photo ka ASCII art ready! Aankhein cursor follow karti hain — apni aur pic bhi upload kar sakta hai.";
+  };
+  img.src = DEFAULT_PHOTO;
+}
+
 function loadDemo() {
-  eyeBoxes = [];
-  imageToGrid(drawDemoFace, 220, 110, true);
+  imageToGrid(drawDemoFace, 220, 110, demoEyes);
   hint.textContent = "Demo face loaded — aankhein already cursor follow karti hain! Apni pic upload karke magic dekho.";
 }
 
@@ -132,12 +159,11 @@ function loadImageFile(file) {
     const scale = Math.min(1, maxW / img.width);
     const w = Math.round(img.width * scale);
     const h = Math.round(img.height * scale);
-    eyeBoxes = [];
     imageToGrid((ctx, W, H) => {
       ctx.fillStyle = "#000";
       ctx.fillRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
-    }, w, h, false);
+    }, w, h, null);
     hint.textContent = "Pic ASCII ban gayi! Aankhein follow karne ke liye 'Eyes Set' dabao, phir dono aankhon pe drag karke 2 dabbe banao.";
     URL.revokeObjectURL(img.src);
   };
@@ -313,5 +339,5 @@ document.addEventListener("drop", (e) => {
 });
 
 /* ---------- go ---------- */
-loadDemo();
+loadDefaultPhoto();
 requestAnimationFrame(frame);
