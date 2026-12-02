@@ -25,6 +25,12 @@ public class MainActivity extends Activity implements com.razorpay.PaymentResult
         s.setSupportMultipleWindows(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setTextZoom(100);
+        // APK scroll fixes: no pinch/double-tap zoom (breaks touch scroll when scaled),
+        // no overscroll glow fighting the page's own scrolling
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
