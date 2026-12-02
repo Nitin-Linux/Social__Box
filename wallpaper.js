@@ -232,6 +232,16 @@
     },
 
     update(elapsed) {
+      // Imported portraits: stay fitted & centered in one place — no cinematic
+      // zoom/pan drift (the zoom focuses near the top of tall photos and the
+      // portrait appears to slide up out of frame).
+      if (window.PORTRAIT_IMPORTED) {
+        this.zoomProgress = 0;
+        this.scale = this.baseScale;
+        this.offsetX = this.baseOffsetX;
+        this.offsetY = this.baseOffsetY;
+        return;
+      }
       // Phase 2: Smooth cinematic face zoom from 7.0s to 10.4s
       const zp = smootherstep(REVEAL_END, ZOOM_END, elapsed);
       this.zoomProgress = zp;
