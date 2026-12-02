@@ -16,6 +16,11 @@
   const R_HAND  = 6;
   const R_BODY  = 7;
 
+  // Imported portraits: everything stays in ONE place — no fall-in materialization,
+  // no top rain particles, no camera zoom/pan. Cells only fade in gently where
+  // they belong, so the portrait never appears to drift or slide upward.
+  const STATIC_MODE = !!window.PORTRAIT_IMPORTED;
+
   const COLS = DATA.cols;
   const ROWS = DATA.rows;
   const SRC_W = DATA.srcW;
@@ -159,15 +164,17 @@
     const rowFrac = row / (ROWS - 1);
     // Organic lateral ripple so each row builds gracefully instead of like a rigid scanline
     const colWave = Math.sin(col * 0.075 + row * 0.04) * 0.14 + (r1 - 0.5) * 0.24;
-    const targetT = 0.58 + rowFrac * 4.05 + colWave;
+    const targetT = STATIC_MODE
+      ? 0.12 + rowFrac * 1.15 + colWave * 0.35
+      : 0.58 + rowFrac * 4.05 + colWave;
     const fallDur = 0.58 + r2 * 0.68;
 
     lockTime[i]   = clamp(targetT, 0.35, PHASE1_END - 0.06);
     spawnTime[i]  = Math.max(0.02, lockTime[i] - fallDur);
-    fallStartY[i] = -(115 + r3 * 225 + (1 - rowFrac) * 55);
-    fallDriftX[i] = (r1 - 0.5) * 56;
+    fallStartY[i] = STATIC_MODE ? 0 : -(115 + r3 * 225 + (1 - rowFrac) * 55);
+    fallDriftX[i] = STATIC_MODE ? 0 : (r1 - 0.5) * 56;
     // ~24% of characters briefly hover/float before locking softly into place
-    floatHold[i]  = r3 > 0.76 ? (0.14 + (r3 - 0.76) * 0.72) : 0;
+    floatHold[i]  = STATIC_MODE ? 0 : (r3 > 0.76 ? (0.14 + (r3 - 0.76) * 0.72) : 0);
   }
 
   // Pre-allocated bucket draw buffers for main pass (zero per-frame GC)
@@ -949,7 +956,7 @@
     // -----------------------------------------------------------------------
     // PHASE 1 AMBIENT FALLING DIGITAL PARTICLES (fades out cleanly by 5.0s)
     // -----------------------------------------------------------------------
-    if (elapsed < PHASE1_END + 0.35) {
+    if (!STATIC_MODE && elapsed < PHASE1_END + 0.35) {
       const dustFade = smoothstep(0.0, 0.45, elapsed) * (1 - smoothstep(PHASE1_END - 0.9, PHASE1_END + 0.2, elapsed));
       const frontierY = clamp((elapsed / (PHASE1_END - 0.25)) * SRC_H, 0, SRC_H);
       for (let k = 0; k < INTRO_PARTICLES; k++) {
