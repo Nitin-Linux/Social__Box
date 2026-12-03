@@ -40,4 +40,4 @@ Screenshots :
 
 Tested On :
 
-Termux on andriod (tor connected if use vpn )
+Termux on android (tor connected if use vpn )
