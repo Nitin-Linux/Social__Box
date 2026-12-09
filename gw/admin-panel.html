@@ -72,8 +72,8 @@
         <button class="h-9 px-3 rounded-lg bg-secondary-container/20 text-primary hover:bg-secondary-container hover:text-on-secondary-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setVerifyEndpoint()">
           <span class="material-symbols-outlined text-[16px]">verified</span><span>Verify URL</span>
         </button>
-        <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setRazorpayKey()">
-          <span class="material-symbols-outlined text-[16px]">payments</span><span>RZP Key</span>
+        <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi()">
+          <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID</span>
         </button>
         <button class="h-9 px-3 rounded-lg bg-secondary-container/20 text-primary hover:bg-secondary-container hover:text-on-secondary-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="adminExit()">
           <span class="material-symbols-outlined text-[16px]">logout</span><span>Exit</span>
@@ -1445,7 +1445,7 @@ function depCard(id, d){
     + '<div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary text-[18px]">qr_code_2</span></div>'
     + '<div class="min-w-0"><div class="flex items-center gap-1.5"><span class="font-label-md text-label-md font-mono text-on-surface font-semibold">'+esc(d.txnId||id)+'</span>'
     + '<button class="p-0.5 text-tertiary hover:text-primary transition-colors" onclick="copyText(\''+esc(d.txnId||id)+'\')"><span class="material-symbols-outlined text-[14px]">content_copy</span></button></div>'
-    + '<div class="font-body-sm text-body-sm text-tertiary truncate">'+esc(d.method||'UPI')+(d.ref?' \u2022 Ref: '+esc(d.ref):'')+'</div></div></div>'
+    + '<div class="font-body-sm text-body-sm text-tertiary truncate">'+esc(d.method||'UPI')+(d.ref?' \u2022 UTR: '+esc(d.ref):'')+'</div></div></div>'
     + '<div class="flex flex-col items-end shrink-0">'+badge+'<span class="font-label-sm text-label-sm text-outline mt-0.5">'+timeAgo(d.createdAt)+'</span></div></div>'
     + shot
     + '<div class="bg-surface-container-lowest rounded p-2.5 flex items-center justify-between gap-2">'
@@ -2079,20 +2079,21 @@ function creditWinners(tid, winners){
 /* ---------------- boot ---------------- */
 document.addEventListener('DOMContentLoaded', init);
 
-/* ---------------- razorpay key setting ---------------- */
-function setRazorpayKey(){
+/* ---------------- admin UPI ID setting ---------------- */
+function setAdminUpi(){
   if(!db) return toast('Firebase missing','warning');
-  db.ref('settings/razorpayKeyId').once('value').then(async function(snap){
+  db.ref('settings/upiId').once('value').then(async function(snap){
     var cur = snap.val() || '';
-    var v = await gwAsk({title:'Razorpay Key ID', msg:'Razorpay Key ID (rzp_test_xxx or rzp_live_xxx):\nLeave empty to remove (deposits use manual approval).', input:cur, okLabel:'Save'});
+    var v = await gwAsk({title:'Admin UPI ID', msg:'Deposit page par users ko dikhne wala UPI ID:\n(jaise gwsarkarr@ybl)\n\nQR ke liye phonepay.png file website folder me upload karo.', input:cur, okLabel:'Save'});
     if(v === null) return;
     v = String(v).trim();
     if(!v){
-      db.ref('settings/razorpayKeyId').remove().then(function(){ toast('Razorpay key removed','info'); });
+      db.ref('settings/upiId').remove().then(function(){ toast('UPI ID removed','info'); });
       return;
     }
-    db.ref('settings/razorpayKeyId').set(v).then(function(){ toast('Razorpay key saved \u2713'); });
+    db.ref('settings/upiId').set(v).then(function(){ toast('Admin UPI ID saved \u2713'); });
   }).catch(function(e){ toast('Error: '+e.message,'error'); });
+
 }
 
 /* ---------------- verify endpoint setting ---------------- */
