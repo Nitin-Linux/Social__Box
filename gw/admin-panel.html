@@ -69,9 +69,6 @@
         </div>
       </div>
       <div class="flex items-center gap-space-sm shrink-0">
-        <button class="h-9 px-3 rounded-lg bg-secondary-container/20 text-primary hover:bg-secondary-container hover:text-on-secondary-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setVerifyEndpoint()">
-          <span class="material-symbols-outlined text-[16px]">verified</span><span>Verify URL</span>
-        </button>
         <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi()">
           <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID</span>
         </button>
@@ -2096,22 +2093,6 @@ function setAdminUpi(){
     db.ref('settings/upiId').set(v).then(function(){ toast('Admin UPI ID saved \u2713'); });
   }).catch(function(e){ toast('Error: '+e.message,'error'); });
 
-}
-
-/* ---------------- verify endpoint setting ---------------- */
-function setVerifyEndpoint(){
-  if(!db) return toast('Firebase missing','warning');
-  db.ref('settings/verifyEndpoint').once('value').then(async function(snap){
-    var cur = snap.val() || '';
-    var v = await gwAsk({title:'Apps Script Verify URL', msg:'Apps Script verify URL (deployed web app /exec URL):\nLeave empty to remove (deposits approved manually).', input:cur, okLabel:'Save'});
-    if(v === null) return;
-    v = String(v).trim();
-    if(!v){
-      db.ref('settings/verifyEndpoint').remove().then(function(){ toast('Verify URL removed','info'); });
-      return;
-    }
-    db.ref('settings/verifyEndpoint').set(v).then(function(){ toast('Verify URL saved \u2713'); });
-  }).catch(function(e){ toast('Error: '+e.message,'error'); });
 }
 
 /* ---------------- thumbnail crop (fixed 1280x720, 16:9) ---------------- */
