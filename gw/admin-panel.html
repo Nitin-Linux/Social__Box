@@ -72,6 +72,9 @@
         <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi()">
           <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID</span>
         </button>
+        <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi2()">
+          <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID 2</span>
+        </button>
         <button class="h-9 px-3 rounded-lg bg-secondary-container/20 text-primary hover:bg-secondary-container hover:text-on-secondary-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="adminExit()">
           <span class="material-symbols-outlined text-[16px]">logout</span><span>Exit</span>
         </button>
@@ -2091,6 +2094,22 @@ function setAdminUpi(){
       return;
     }
     db.ref('settings/upiId').set(v).then(function(){ toast('Admin UPI ID saved \u2713'); });
+  }).catch(function(e){ toast('Error: '+e.message,'error'); });
+
+}
+/* ------------- admin UPI ID 2 (second QR) ------------- */
+function setAdminUpi2(){
+  if(!db) return toast('Firebase missing','warning');
+  db.ref('settings/upiId2').once('value').then(async function(snap){
+    var cur = snap.val() || '';
+    var v = await gwAsk({title:'Admin UPI ID 2', msg:'Doosre QR (phonepay2.png) wale users ko dikhne wala UPI ID:\n(khali chhoda to UPI ID 1 dikhegi)\n\nQR ke liye phonepay2.png file website folder me upload karo.', input:cur, okLabel:'Save'});
+    if(v === null) return;
+    v = String(v).trim();
+    if(!v){
+      db.ref('settings/upiId2').remove().then(function(){ toast('UPI ID 2 removed','info'); });
+      return;
+    }
+    db.ref('settings/upiId2').set(v).then(function(){ toast('Admin UPI ID 2 saved \u2713'); });
   }).catch(function(e){ toast('Error: '+e.message,'error'); });
 
 }
