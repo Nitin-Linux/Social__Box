@@ -396,6 +396,9 @@
     let __gwAuto = false;
     onAuthStateChanged(auth, user => {
       if (user && !__gwAuto) {
+        let __out = false;
+        try { __out = sessionStorage.getItem('gwLoggedOut') === '1'; } catch (e) {}
+        if (__out) { try { sessionStorage.removeItem('gwLoggedOut'); } catch (e) {} return; }
         __gwAuto = true;
         showMessage('Already logged in — opening panel...', 'success');
         setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
@@ -486,6 +489,7 @@
   loginForm?.addEventListener('submit', async event => {
     event.preventDefault();
     clearMessage();
+    try { sessionStorage.removeItem('gwLoggedOut'); } catch (e) {}
     const email=$('emailInput').value.trim().toLowerCase();
     if (email===ADMIN_EMAIL && loginPwd.value===ADMIN_PASSWORD) {
       const button=$('submitButton'), original=button.innerHTML;
