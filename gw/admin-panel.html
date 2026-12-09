@@ -918,6 +918,8 @@ var state = {
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmt(n){ n = Number(n)||0; return '\u20B9' + n.toLocaleString('en-IN'); }
 function initials(s){ s = String(s||'U').trim(); return s.charAt(0).toUpperCase(); }
+function userName(u){ u = u||{}; return u.gameName || u.ign || u.displayName || u.username || 'USER'; }
+function userGameUid(u){ u = u||{}; return u.gameUid || u.gameUID || u.playerUID || ''; }
 function timeAgo(ts){ if(!ts) return '\u2014'; var d = Date.now()-ts; var m = Math.floor(d/60000); if(m<1) return 'just now'; if(m<60) return m+'m ago'; var h=Math.floor(m/60); if(h<24) return h+'h ago'; return new Date(ts).toLocaleDateString('en-IN'); }
 function toast(msg, icon){ var b=document.getElementById('toast-banner'); var t=document.getElementById('toast-text'); var i=document.getElementById('toast-icon'); if(!b) return; t.innerText = msg; i.innerText = icon || 'verified'; b.classList.remove('hidden'); clearTimeout(b._t); b._t = setTimeout(function(){ b.classList.add('hidden'); }, 4000); }
 function gwAsk(opts){ return new Promise(function(resolve){
@@ -1427,7 +1429,7 @@ function updateDepositTabs(){
 }
 function depCard(id, d){
   var u = state.users[d.uid] || {};
-  var tag = d.username || u.username || 'USER';
+  var tag = d.username || u.gameName || u.ign || u.username || 'USER';
   var st = d.status || 'pending';
   var badge = '';
   if(st==='approved') badge = '<span class="px-2 py-0.5 rounded font-label-sm text-label-sm font-bold bg-primary-container text-on-primary-container">CAPTURED &amp; CREDITED \u2713</span>';
@@ -1541,7 +1543,7 @@ function updatePayoutKpis(){
 }
 function payoutCard(id, p){
   var u = state.users[p.uid] || {};
-  var tag = p.username || u.username || 'USER';
+  var tag = p.username || u.gameName || u.ign || u.username || 'USER';
   var st = p.status || 'pending';
   var badge = '';
   if(st==='paid' || st==='approved') badge = '<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold uppercase bg-surface-container-highest text-tertiary flex items-center gap-1"><span class="material-symbols-outlined text-[13px] text-tertiary" style="font-variation-settings:\'FILL\' 1;">check_circle</span>Paid via UPI</span>';
@@ -1684,8 +1686,8 @@ function userCard(id, u){
   var dep = Number(w.deposit)||0, win = Number(w.winning)||0;
   var banned = !!u.banned;
   var avatar = u.avatar
-    ? '<img class="w-full h-full object-cover" src="'+esc(u.avatar)+'" alt="'+esc(u.username||'')+'">'
-    : '<span class="font-headline-sm text-headline-sm font-bold text-primary">'+esc(initials(u.username))+'</span>';
+    ? '<img class="w-full h-full object-cover" src="'+esc(u.avatar)+'" alt="'+esc(userName(u))+'">'
+    : '<span class="font-headline-sm text-headline-sm font-bold text-primary">'+esc(initials(userName(u)))+'</span>';
   var badge = banned
     ? '<span class="px-1.5 py-0.5 rounded text-[8px] font-label-sm font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container">BANNED</span>'
     : '<span class="px-1.5 py-0.5 rounded text-[8px] font-label-sm font-bold uppercase tracking-wider bg-surface-container-highest text-primary flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px]">verified</span><span>ACTIVE</span></span>';
@@ -1695,14 +1697,14 @@ function userCard(id, u){
   return '<div class="bg-surface-container rounded-lg p-3.5 flex flex-col space-y-3 shadow-md">'
     + '<div class="flex items-start justify-between gap-2">'
     + '<div class="flex items-center gap-2.5 min-w-0"><div class="w-11 h-11 rounded-lg bg-surface-container-highest overflow-hidden flex items-center justify-center shrink-0">'+avatar+'</div>'
-    + '<div class="flex flex-col min-w-0"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">'+esc(u.username||'USER')+'</span>'+badge+'</div>'
+    + '<div class="flex flex-col min-w-0"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">'+esc(userName(u))+'</span>'+badge+'</div>'
     + '<div class="flex items-center gap-2 mt-0.5 font-label-sm text-label-sm text-outline"><span class="font-mono text-tertiary">UID: '+esc(u.uid||id)+'</span>'
     + '<button class="hover:text-primary transition-colors flex items-center" onclick="copyText(\''+esc(u.uid||id)+'\')"><span class="material-symbols-outlined text-[13px]">content_copy</span></button></div></div></div>'
     + '<div class="flex flex-col items-end shrink-0"><div class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface text-right"><span class="font-label-md text-label-md font-bold tracking-tight text-primary">'+(dep+win)+'</span></div><span class="text-[9px] font-label-sm uppercase tracking-widest text-outline mt-0.5">Total Coins</span></div></div>'
     + '<div class="grid grid-cols-2 gap-1.5 p-2 rounded-lg bg-surface-container-low text-body-sm">'
     + '<div class="flex flex-col min-w-0"><span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">Email</span><span class="font-label-sm text-label-sm text-on-surface truncate">'+esc(u.email||'\u2014')+'</span></div>'
     + '<div class="flex flex-col min-w-0"><span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">Joined</span><span class="font-label-sm text-label-sm text-on-surface truncate">'+(u.createdAt?new Date(u.createdAt).toLocaleDateString('en-IN'):'\u2014')+'</span></div>'
-    + '<div class="flex flex-col min-w-0"><span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">Game UID</span><span class="font-label-sm text-label-sm font-mono text-tertiary truncate">'+esc(u.gameUid||'\u2014')+'</span></div>'
+    + '<div class="flex flex-col min-w-0"><span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">Game UID</span><span class="font-label-sm text-label-sm font-mono text-tertiary truncate">'+esc(userGameUid(u)||'\u2014')+'</span></div>'
     + '<div class="flex flex-col min-w-0"><span class="font-label-sm text-[9px] uppercase tracking-wider text-outline">UPI</span><span class="font-label-sm text-label-sm font-mono text-tertiary truncate">'+esc(u.upi||'\u2014')+'</span></div></div>'
     + '<div class="grid grid-cols-2 gap-2">'
     + '<div class="bg-surface-container-high p-2.5 rounded-lg flex flex-col"><span class="font-label-sm text-[10px] uppercase text-outline">Deposit Wallet</span><div class="flex items-baseline gap-1 mt-0.5"><span class="font-headline-sm text-headline-sm font-bold text-on-surface font-mono">'+dep+'</span><span class="font-label-sm text-label-sm text-outline">C</span></div><span class="text-[9px] font-label-sm text-outline mt-1">Non-withdrawable</span></div>'
@@ -1763,7 +1765,7 @@ function openWalletModal(uid){
   state.walletUid = uid;
   state.walletLedger = 'winning'; state.walletMode = 'add';
   var w = u.wallet||{};
-  document.getElementById('wallet-modal-sub').innerText = (u.username||'USER') + ' (UID: '+(u.uid||uid)+')';
+  document.getElementById('wallet-modal-sub').innerText = ((u.gameName||u.ign||u.username||'USER')) + ' (UID: '+(u.uid||uid)+')';
   document.getElementById('wallet-cur-deposit').innerText = (Number(w.deposit)||0)+' C';
   document.getElementById('wallet-cur-winning').innerText = (Number(w.winning)||0)+' C';
   document.getElementById('wallet-amount').value = '';
@@ -2003,8 +2005,8 @@ function previewPrizeDistribution(){
   document.getElementById('pm-list').innerHTML = winners.map(function(r){
     var u = state.users[r.uid]||{};
     return '<div class="bg-surface-container-high p-3 rounded-xl flex items-center justify-between gap-2">'
-    + '<div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-headline-sm text-headline-sm font-bold text-primary shrink-0">'+esc(initials(u.username||r.tag))+'</div>'
-    + '<div class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-on-surface font-bold truncate">'+esc(u.username||r.tag||'USER')+'</span>'
+    + '<div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center font-headline-sm text-headline-sm font-bold text-primary shrink-0">'+esc(initials(u.gameName||u.ign||u.username||r.tag))+'</div>'
+    + '<div class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-on-surface font-bold truncate">'+esc(u.gameName||u.ign||u.username||r.tag||'USER')+'</span>'
     + '<span class="font-label-sm text-label-sm text-tertiary">UID: '+esc(u.uid||r.uid)+' \u2022 '+esc(posLabel(r.pos))+'</span></div></div>'
     + '<span class="font-headline-sm text-headline-sm font-bold text-primary font-mono shrink-0">'+fmt(r.amount)+'</span></div>';
   }).join('');
