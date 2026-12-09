@@ -10,8 +10,8 @@ android {
         applicationId 'com.gwesports.app'
         minSdk 21
         targetSdk 34
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
 
     signingConfigs {
@@ -34,8 +34,4 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-}
-
-dependencies {
-    implementation 'com.razorpay:checkout:1.6.41'
 }

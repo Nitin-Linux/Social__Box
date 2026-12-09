@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, 'vibe/gw-fixes-cbb2e3']
+    branches: [main, 'vibe/gw-fixes-cbb2e3', 'vibe/gw-manual-pay']
     paths:
       - 'android/**'
       - '.github/workflows/build-apk.yml'
