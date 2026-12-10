@@ -20,7 +20,7 @@ public class GWWebChromeClient extends WebChromeClient {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setSupportMultipleWindows(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
-        popup.setWebViewClient(new GWWebViewClient());
+        popup.setWebViewClient(new GWWebViewClient(null));
         popup.setWebChromeClient(this);
 
         Dialog d = new Dialog(view.getContext());
