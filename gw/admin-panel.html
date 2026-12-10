@@ -70,7 +70,7 @@
       </div>
       <div class="flex items-center gap-space-sm shrink-0">
         <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi()">
-          <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID</span>
+          <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID 1</span>
         </button>
         <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi2()">
           <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID 2</span>
@@ -2086,11 +2086,11 @@ function setAdminUpi(){
   if(!db) return toast('Firebase missing','warning');
   db.ref('settings/upiId').once('value').then(async function(snap){
     var cur = snap.val() || '';
-    var v = await gwAsk({title:'Admin UPI ID', msg:'Deposit page par users ko dikhne wala UPI ID:\n(jaise gwsarkarr@ybl)\n\nQR ke liye phonepay.png file website folder me upload karo.', input:cur, okLabel:'Save'});
+    var v = await gwAsk({title:'Admin UPI ID 1', msg:'Phonepay1.png QR wale users ko dikhne wala UPI ID:\n(jaise gwsarkarr@ybl)\n\nQR ke liye phonepay1.png file website folder me upload karo.', input:cur, okLabel:'Save'});
     if(v === null) return;
     v = String(v).trim();
     if(!v){
-      db.ref('settings/upiId').remove().then(function(){ toast('UPI ID removed','info'); });
+      db.ref('settings/upiId').remove().then(function(){ toast('UPI ID 1 removed','info'); });
       return;
     }
     db.ref('settings/upiId').set(v).then(function(){ toast('Admin UPI ID saved \u2713'); });
