@@ -1,17 +1,20 @@
 package com.gwesports.app;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
@@ -23,11 +26,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
+    private static final int FILE_CHOOSER_CODE = 1001;
     private WebView web;
     private View splash;
     private View offline;
     private boolean firstLoadDone = false;
     private boolean mainFrameFailed = false;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,7 +107,7 @@ public class MainActivity extends Activity {
                 }
             }
         }));
-        web.setWebChromeClient(new GWWebChromeClient());
+        web.setWebChromeClient(new GWWebChromeClient(this));
         web.loadUrl(getString(R.string.app_url));
     }
 
@@ -224,6 +229,42 @@ public class MainActivity extends Activity {
             return ni != null && ni.isConnected();
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /** Called by GWWebChromeClient.onShowFileChooser for <input type="file"> */
+    public boolean startFileChooser(ValueCallback<Uri[]> callback) {
+        if (filePathCallback != null) {
+            try { filePathCallback.onReceiveValue(null); } catch (Exception ignored) {}
+        }
+        filePathCallback = callback;
+        try {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("image/*");
+            startActivityForResult(
+                    Intent.createChooser(intent, "Payment screenshot select karo"),
+                    FILE_CHOOSER_CODE);
+            return true;
+        } catch (Exception e) {
+            filePathCallback = null;
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_CODE && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                results = new Uri[]{ data.getData() };
+            }
+            try {
+                filePathCallback.onReceiveValue(results);
+            } catch (Exception ignored) {}
+            filePathCallback = null;
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
         }
     }
 
