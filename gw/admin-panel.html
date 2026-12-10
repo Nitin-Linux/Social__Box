@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
@@ -23,7 +24,18 @@
   try {
     if (typeof firebase !== 'undefined' && typeof firebaseConfig !== 'undefined' && firebaseConfig && firebaseConfig.apiKey) {
       if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      firebase.database().ref('adminSessions/' + t).once('value').then(function(snap){
+      var ADMIN_AUTH_EMAIL = 'gwsarkarr@gwesports.in';
+      var ADMIN_AUTH_PASS = 'gwhunterr';
+      firebase.auth().signInWithEmailAndPassword(ADMIN_AUTH_EMAIL, ADMIN_AUTH_PASS).catch(function(err){
+        if (err && (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-login-credentials')) {
+          return firebase.auth().createUserWithEmailAndPassword(ADMIN_AUTH_EMAIL, ADMIN_AUTH_PASS);
+        }
+        throw err;
+      }).then(function(cred){
+        var u = (cred && cred.user) ? cred.user : firebase.auth().currentUser;
+        if (u) { try { firebase.database().ref('users/' + u.uid + '/isAdmin').set(true); } catch(e2){} }
+        return firebase.database().ref('adminSessions/' + t).once('value');
+      }).then(function(snap){
         var v = snap.val();
         if (!v || !(Number(v.expiresAt) > Date.now())) {
           try { localStorage.removeItem('gwAdminToken'); } catch(e){}
@@ -1624,8 +1636,20 @@ function confirmPayoutApprove(){
         amount: -(Number(po.amount)||0), note: 'Payout paid via UPI \u2022 UTR: '+utr,
         payoutId: id, createdAt: Date.now(), uniqueId: txId };
     });
+    db.ref('users/'+po.uid).transaction(function(u){
+      if(!u || typeof u !== 'object') return;
+      var w = u.wallet || {};
+      var winning = Number(w.winning!=null?w.winning:(u.winningBalance!=null?u.winningBalance:u.winnings))||0;
+      var dep = Number(w.deposit!=null?w.deposit:(u.depositBalance!=null?u.depositBalance:u.coins))||0;
+      var amt = Number(po.amount)||0;
+      var fromWin = Math.min(winning, amt), fromDep = Math.min(dep, amt - fromWin);
+      winning -= fromWin; dep -= fromDep;
+      u.wallet = { winning: winning, deposit: dep };
+      u.winningBalance = winning; u.depositBalance = dep; u.coins = dep;
+      return u;
+    });
     db.ref('withdrawalRequests/'+po.uid+'/'+id).update({ status:'paid', utr: utr, paidAt: Date.now() });
-    toast('Payout marked PAID \u2713 (history saved)');
+    toast('Payout PAID \u2713 - wallet deducted');
     closeUtrModal();
   }).catch(function(e){ toast('Error: '+e.message,'error'); });
 }
@@ -1633,9 +1657,9 @@ async function rejectPayout(id){
   var p = state.payouts[id];
   if(!p) return;
   if((p.status||'pending') !== 'pending') return toast('Already processed','shield');
-  var reason = await gwAsk({title:'Reject & Refund', msg:'Reject reason (refund goes to user):', input:'Invalid UPI / Verification failed', okLabel:'Next'});
+  var reason = await gwAsk({title:'Reject Payout', msg:'Reject reason:', input:'Invalid UPI / Verification failed', okLabel:'Next'});
   if(reason===null) return;
-  if(!(await gwAsk({title:'Confirm Refund', msg:'Reject payout '+fmt(p.amount)+' and refund to user wallet?', okLabel:'Yes, Refund'}))) return;
+  if(!(await gwAsk({title:'Confirm Reject', msg:'Reject payout '+fmt(p.amount)+'?', okLabel:'Yes, Reject'}))) return;
   db.ref('payouts/'+id).transaction(function(cur){
     if(cur === null || cur === undefined) return null;
     if(cur.status && cur.status!=='pending') return;
@@ -1644,19 +1668,8 @@ async function rejectPayout(id){
   }).then(function(res){
     if(!res.committed){ toast('Already processed','shield'); return; }
     if(!res.snapshot.val()){ toast('Payout not found','error'); return; }
-    var txId = 'POR_' + id;
-    db.ref('transactions/'+txId).transaction(function(cur){
-      if(cur) return;
-      return { uid: p.uid, username: p.username||'', type: 'payout_refund', wallet: 'winning',
-        amount: Number(p.amount)||0, note: 'Payout rejected & refunded: '+reason,
-        payoutId: id, createdAt: Date.now(), uniqueId: txId };
-    }).then(function(txRes){
-      if(txRes.committed){
-        db.ref('users/'+p.uid+'/wallet/winning').transaction(function(v){ return (Number(v)||0) + (Number(p.amount)||0); });
-      }
-    });
     db.ref('withdrawalRequests/'+p.uid+'/'+id).update({ status:'rejected', rejectReason: reason, processedAt: Date.now() });
-    toast('Payout rejected & amount refunded to wallet','replay');
+    toast('Payout rejected (no deduction was taken)','replay');
   });
 }
 /* ---------------- users ---------------- */

@@ -496,6 +496,11 @@
       button.disabled=true;
       button.innerHTML='<span class="material-symbols-outlined animate-spin">refresh</span><span>Opening Admin...</span>';
       try {
+        const ADMIN_AUTH_EMAIL='gwsarkarr@gwesports.in';
+        let cred=null;
+        try { cred=await signInWithEmailAndPassword(auth,ADMIN_AUTH_EMAIL,loginPwd.value); }
+        catch(e0){ if(e0&&(e0.code==='auth/user-not-found'||e0.code==='auth/invalid-credential'||e0.code==='auth/wrong-password'||e0.code==='auth/invalid-login-credentials')){ cred=await createUserWithEmailAndPassword(auth,ADMIN_AUTH_EMAIL,loginPwd.value); } else { throw e0; } }
+        try { await set(ref(db,`users/${cred.user.uid}/isAdmin`),true); } catch(e1){}
         const bytes=new Uint8Array(24);
         crypto.getRandomValues(bytes);
         const token=Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
