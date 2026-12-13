@@ -14,7 +14,8 @@
   const RAMP = ' .,:;-~=+*!?#%@08&$';
   const CELL_ASPECT = 1.345;
   const CODE_CHARS = '{}<>/*;=+#%&$@!?018-_.:'.split('');
-  const GREEN = [75, 225, 195];
+  const WARM = [168, 158, 148];
+  const PEACH = [217, 126, 92];
 
   let W = 0, H = 0, dpr = 1;
   let cells = [];
@@ -133,7 +134,7 @@
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.shadowColor = 'rgba(139, 92, 246, 0.4)';
+    ctx.shadowColor = 'rgba(217, 126, 92, 0.3)';
     ctx.shadowBlur = 90;
     ctx.drawImage(img, r.x, r.y, r.w, r.h);
     ctx.restore();
@@ -158,9 +159,11 @@
         const p = easeOutCubic(scatterP);
         const x = c.sx + (c.gx - c.sx) * p;
         const y = c.sy + (c.gy - c.sy) * p;
-        const g = Math.round(GREEN[0] + (139 - GREEN[0]) * c.hue);
+        const cr = Math.round(WARM[0] + (PEACH[0] - WARM[0]) * c.hue);
+        const cg = Math.round(WARM[1] + (PEACH[1] - WARM[1]) * c.hue);
+        const cb = Math.round(WARM[2] + (PEACH[2] - WARM[2]) * c.hue);
         ctx.globalAlpha = 0.35 + 0.45 * p;
-        ctx.fillStyle = `rgb(${g},${Math.round(180 + 40 * (1 - c.hue))},${Math.round(230 - 30 * c.hue)})`;
+        ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
         ctx.font = `500 ${c.size * 0.8}px 'JetBrains Mono', monospace`;
         ctx.fillText(c.code, x, y);
         continue;
@@ -173,9 +176,9 @@
       const jp = clamp(at / 300, 0, 1);
       const jitter = (1 - jp) * 7;
 
-      let cr = Math.round(34 + 165 * c.hue);
-      let cg = Math.round(211 - 60 * c.hue);
-      let cb = Math.round(238 - 60 * c.hue);
+      let cr = Math.round(WARM[0] + (PEACH[0] - WARM[0]) * c.hue);
+      let cg = Math.round(WARM[1] + (PEACH[1] - WARM[1]) * c.hue);
+      let cb = Math.round(WARM[2] + (PEACH[2] - WARM[2]) * c.hue);
       let rectA = 0;
 
       if (colorT > 0) {
@@ -213,7 +216,7 @@
       ctx.save();
       ctx.globalAlpha = eased;
       const r = photoRect;
-      ctx.shadowColor = 'rgba(139, 92, 246, 0.4)';
+      ctx.shadowColor = 'rgba(217, 126, 92, 0.3)';
       ctx.shadowBlur = 90;
       ctx.drawImage(img, r.x, r.y, r.w, r.h);
       ctx.restore();
