@@ -279,6 +279,9 @@
     const doc = document.documentElement;
     const sp = clamp(window.scrollY / (doc.scrollHeight - vh), 0, 1);
     progress.style.width = (sp * 100) + '%';
+
+    const ar = aboutSection && aboutSection.getBoundingClientRect();
+    if (ar && ar.top < vh * 0.85 && ar.bottom > 0) buildAbout();
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -351,12 +354,6 @@
       });
     });
 
-    if (reduced) {
-      targets.forEach(t => t.classList.add('built'));
-      buildRunning = false;
-      return;
-    }
-
     buildStatus.classList.add('show');
 
     const cursors = CURSORS.map(spec => {
@@ -410,7 +407,7 @@
     entries.forEach(en => {
       if (en.isIntersecting) buildAbout();
     });
-  }, { threshold: 0.2 });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
   const aboutSection = document.querySelector('.about');
   if (aboutSection) buildIO.observe(aboutSection);
 
