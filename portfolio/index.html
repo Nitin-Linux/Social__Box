@@ -8,17 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
 <div class="cursor-glow" id="cursorGlow"></div>
+<canvas id="matrixRain"></canvas>
 
 <div class="progress" id="progress"></div>
 <div class="build-status mono" id="buildStatus">BUILDING</div>
 
 <header class="nav" id="nav">
-  <a class="nav-logo" href="#top">N<span>.dev</span></a>
+  <a class="nav-logo" href="#top">root@nitin<span>:~$</span></a>
   <nav class="nav-links">
     <a href="#about">About</a>
     <a href="#skills">Skills</a>
@@ -33,23 +34,23 @@
       <canvas id="heroCanvas"></canvas>
       <div class="hero-content" id="heroContent">
         <div class="hero-left">
-          <p class="hero-kicker mono">Hi, my name is<span class="caret">_</span></p>
-          <h1 class="hero-name"><span class="name-text">Nitin</span><span class="accent">.</span></h1>
-          <p class="hero-tag">I build tools, bots &amp; AI experiences<br>that people remember.</p>
+          <p class="hero-kicker mono"><span id="typeKicker"></span><span class="caret">_</span></p>
+          <h1 class="hero-name" data-text="Nitin">Nitin</h1>
+          <p class="hero-tag">developer — builder — breaker of limits.<br>code, security &amp; AI: <b>all under my shell.</b></p>
           <div class="hero-meta mono">
             <span>Developer</span><i></i><span>Building since 2025</span>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-solid" href="#projects">See my work</a>
-            <a class="btn btn-ghost" href="#contact">Contact me</a>
+            <a class="btn btn-solid" href="#projects">./see-my-work</a>
+            <a class="btn btn-ghost" href="#contact">./contact-me</a>
           </div>
         </div>
         <div class="hero-center" aria-hidden="true"></div>
         <div class="hero-side mono">
-          <div class="side-item"><span class="side-key">ROLE</span><span>Developer &amp; Builder</span></div>
-          <div class="side-item"><span class="side-key">STACK</span><span>Python · Bash · JS</span></div>
-          <div class="side-item"><span class="side-key">FOCUS</span><span>Security · AI · Web</span></div>
-          <div class="side-item"><span class="side-key">VIBE</span><span>Iron Man mode, always</span></div>
+          <div class="side-item"><span class="side-key">USER</span><span>nitin@localhost</span></div>
+          <div class="side-item"><span class="side-key">SHELL</span><span>/bin/zsh</span></div>
+          <div class="side-item"><span class="side-key">TARGET</span><span>security · AI · web</span></div>
+          <div class="side-item"><span class="side-key">MODE</span><span>root — always</span></div>
         </div>
       </div>
       <div class="scroll-hint mono" id="scrollHint">scroll<span class="scroll-line"></span></div>
@@ -59,7 +60,7 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
-    <span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i>
+    <span>ROOT</span><i>//</i><span>Developer</span><i>//</i><span>Hacker</span><i>//</i><span>Builder</span><i>//</i><span>ROOT</span><i>//</i><span>Developer</span><i>//</i><span>Hacker</span><i>//</i><span>Builder</span><i>//</i><span>ROOT</span><i>//</i><span>Developer</span><i>//</i><span>Hacker</span><i>//</i><span>Builder</span><i>//</i><span>ROOT</span><i>//</i><span>Developer</span><i>//</i><span>Hacker</span><i>//</i><span>Builder</span><i>//</i>
   </div>
 </div>
 
@@ -67,7 +68,7 @@
   <div class="section-head" data-build>
     <span class="ghost" aria-hidden="true">About</span>
     <span class="section-num mono">01</span>
-    <h2>About me</h2>
+    <h2 class="scramble">whoami</h2>
     <div class="section-rule"></div>
   </div>
   <div class="about-grid">
@@ -98,26 +99,26 @@
   <div class="section-head reveal">
     <span class="ghost" aria-hidden="true">Skills</span>
     <span class="section-num mono">02</span>
-    <h2>Skills</h2>
+    <h2 class="scramble">skills.sh</h2>
     <div class="section-rule"></div>
   </div>
   <div class="skills-grid">
-    <div class="skill-card reveal">
+    <div class="skill-card reveal" data-cmd="$ init --langs">
       <div class="skill-icon mono">&lt;/&gt;</div>
       <h3>Languages</h3>
       <p class="mono">Python · Bash · JavaScript · HTML/CSS</p>
     </div>
-    <div class="skill-card reveal">
+    <div class="skill-card reveal" data-cmd="$ sudo -l">
       <div class="skill-icon mono">#!</div>
       <h3>Security &amp; Linux</h3>
       <p class="mono">Kali · Termux · pentesting tools · networking</p>
     </div>
-    <div class="skill-card reveal">
+    <div class="skill-card reveal" data-cmd="$ systemctl status web">
       <div class="skill-icon mono">{;}</div>
       <h3>Web &amp; Backend</h3>
       <p class="mono">Firebase · REST APIs · static sites · admin panels</p>
     </div>
-    <div class="skill-card reveal">
+    <div class="skill-card reveal" data-cmd="$ ./jarvis --run">
       <div class="skill-icon mono">~$</div>
       <h3>AI &amp; Automation</h3>
       <p class="mono">LLM apps · voice interfaces · agents · deploy pipelines</p>
@@ -129,12 +130,12 @@
   <div class="section-head reveal">
     <span class="ghost" aria-hidden="true">Work</span>
     <span class="section-num mono">03</span>
-    <h2>Projects</h2>
+    <h2 class="scramble">projects/</h2>
     <div class="section-rule"></div>
   </div>
   <div class="project-list">
 
-    <div class="project reveal">
+    <div class="project reveal"><div class="term-bar"><i></i><i></i><i></i><span>~/bin/social__Box.sh</span></div>
       <div class="project-body">
         <p class="project-kicker mono">Featured · Security</p>
         <h3>Social__Box</h3>
@@ -143,7 +144,7 @@
       </div>
     </div>
 
-    <div class="project reveal">
+    <div class="project reveal"><div class="term-bar"><i></i><i></i><i></i><span>~/ai/jarvis.js</span></div>
       <div class="project-body">
         <p class="project-kicker mono">AI · Voice</p>
         <h3>JARVIS — Personal AI</h3>
@@ -152,7 +153,7 @@
       </div>
     </div>
 
-    <div class="project reveal">
+    <div class="project reveal"><div class="term-bar"><i></i><i></i><i></i><span>~/web/gw_esports/</span></div>
       <div class="project-body">
         <p class="project-kicker mono">Full stack</p>
         <h3>GW eSports Panels</h3>
@@ -161,7 +162,7 @@
       </div>
     </div>
 
-    <div class="project reveal">
+    <div class="project reveal"><div class="term-bar"><i></i><i></i><i></i><span>~/art/ascii_portrait.c</span></div>
       <div class="project-body">
         <p class="project-kicker mono">Creative coding</p>
         <h3>Living ASCII Portrait</h3>
@@ -177,12 +178,13 @@
   <div class="section-head reveal">
     <span class="ghost" aria-hidden="true">Contact</span>
     <span class="section-num mono">04</span>
-    <h2>Contact</h2>
+    <h2 class="scramble">connect()</h2>
     <div class="section-rule"></div>
   </div>
   <div class="contact-inner reveal">
     <p class="contact-big">Got an idea?<br><span class="accent">Let's build it.</span></p>
     <p class="contact-sub">My inbox is always open — whether it's a project, a collab or just a hello.</p>
+    <p class="contact-cmd">$ echo "<b>hello nitin</b>" | mail -s "collab"</p>
     <div class="contact-actions">
       <a class="btn btn-solid" href="mailto:rishin707@gmail.com">Say hello</a>
       <a class="btn btn-ghost" href="mailto:rishin707@gmail.com">rishin707@gmail.com</a>
@@ -191,9 +193,9 @@
 </section>
 
 <footer class="footer mono">
-  <p>Designed &amp; built by <span class="accent-mono">Nitin</span> · <span id="year"></span></p>
+  <p>root@nitin:~$ <span class="accent-mono">exit 0</span> · <span id="year"></span></p>
 </footer>
 
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

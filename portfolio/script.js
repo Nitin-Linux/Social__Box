@@ -16,8 +16,8 @@
   const RAMP = ' .,:;-~=+*!?#%@08&$';
   const CELL_ASPECT = 1.345;
   const CODE_CHARS = '{}<>/*;=+#%&$@!?018-_.:'.split('');
-  const WARM = [168, 158, 148];
-  const PEACH = [217, 126, 92];
+  const WARM = [0, 255, 65];
+  const PEACH = [0, 190, 90];
 
   let W = 0, H = 0, dpr = 1;
   let cells = [];
@@ -137,7 +137,7 @@
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.shadowColor = 'rgba(217, 126, 92, 0.3)';
+    ctx.shadowColor = 'rgba(0, 255, 65, 0.3)';
     ctx.shadowBlur = 90;
     ctx.drawImage(img, r.x, r.y, r.w, r.h);
     ctx.restore();
@@ -219,7 +219,7 @@
       ctx.save();
       ctx.globalAlpha = eased;
       const r = photoRect;
-      ctx.shadowColor = 'rgba(217, 126, 92, 0.3)';
+      ctx.shadowColor = 'rgba(0, 255, 65, 0.3)';
       ctx.shadowBlur = 90;
       ctx.drawImage(img, r.x, r.y, r.w, r.h);
       ctx.restore();
@@ -227,11 +227,6 @@
     }
 
     requestAnimationFrame(drawFrame);
-  }
-
-  function showContent() {
-    heroContent.classList.add('visible');
-    scrollHint.style.opacity = '1';
   }
 
   function startIntro() {
@@ -296,6 +291,7 @@
       if (!en.isIntersecting) return;
       en.target.classList.add('visible');
       en.target.querySelectorAll('[data-count]').forEach(runCounter);
+      en.target.querySelectorAll('.scramble').forEach(scrambleText);
       io.unobserve(en.target);
     });
   }, { threshold: 0.18 });
@@ -319,9 +315,9 @@
 
   /* ---------- multi-cursor build (About) ---------- */
   const CURSORS = [
-    { color: '#e8937a', label: 'nitin' },
-    { color: '#b0764f', label: 'builder' },
-    { color: '#857e75', label: 'design' }
+    { color: '#00ff41', label: 'root' },
+    { color: '#ffb000', label: 'sudo' },
+    { color: '#00e5ff', label: 'daemon' }
   ];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -414,6 +410,78 @@
   }, { threshold: [0, 0.12], rootMargin: '0px 0px -8% 0px' });
   const aboutSection = document.querySelector('.about');
   if (aboutSection) buildIO.observe(aboutSection);
+
+  /* ---------- text scramble ---------- */
+  document.querySelectorAll('.scramble').forEach(el => { el.dataset.text = el.textContent; });
+
+  function scrambleText(el) {
+    if (el.dataset.scrambling) return;
+    el.dataset.scrambling = '1';
+    const text = el.dataset.text;
+    const glyphs = '!<>-_\\/[]{}=+*^?#$%&';
+    let frame = 0;
+    const total = Math.max(16, text.length + 10);
+    const iv = setInterval(() => {
+      frame++;
+      const settled = Math.floor((frame / total) * text.length);
+      el.textContent = text.split('').map((c, i) =>
+        c === ' ' ? ' ' : i < settled ? c : glyphs[(Math.random() * glyphs.length) | 0]
+      ).join('');
+      if (frame >= total) { el.textContent = text; clearInterval(iv); delete el.dataset.scrambling; }
+    }, 28);
+  }
+
+  /* ---------- hero kicker typing ---------- */
+  function typeKicker() {
+    const el = document.getElementById('typeKicker');
+    if (!el || el.dataset.typed) return;
+    el.dataset.typed = '1';
+    const text = '> whoami — nitin';
+    let i = 0;
+    const iv = setInterval(() => {
+      el.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(iv);
+    }, 45);
+  }
+
+  function showContent() {
+    heroContent.classList.add('visible');
+    scrollHint.style.opacity = '1';
+    typeKicker();
+  }
+
+  /* ---------- matrix rain ---------- */
+  const rain = document.getElementById('matrixRain');
+  if (rain && !reduced) {
+    const rctx = rain.getContext('2d');
+    let rW = 0, rH = 0, drops = [];
+    const glyphs = 'アイウエオカキクケコサシスセソ01<>[]{}$#@%&;:/'.split('');
+    function rainResize() {
+      rW = rain.width = window.innerWidth;
+      rH = rain.height = window.innerHeight;
+      drops = Array(Math.ceil(rW / 16)).fill(0).map(() => Math.floor(Math.random() * -60));
+    }
+    let lastRain = 0;
+    function rainLoop(t) {
+      if (t - lastRain > 66) {
+        lastRain = t;
+        rctx.fillStyle = 'rgba(1, 6, 2, 0.14)';
+        rctx.fillRect(0, 0, rW, rH);
+        rctx.font = '13px JetBrains Mono, monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const ch = glyphs[(Math.random() * glyphs.length) | 0];
+          rctx.fillStyle = Math.random() < 0.02 ? '#d6ffd9' : '#00ff41';
+          rctx.fillText(ch, i * 16, drops[i] * 16);
+          if (drops[i] * 16 > rH && Math.random() > 0.976) drops[i] = 0;
+          drops[i]++;
+        }
+      }
+      requestAnimationFrame(rainLoop);
+    }
+    rainResize();
+    window.addEventListener('resize', rainResize);
+    requestAnimationFrame(rainLoop);
+  }
 
   window.addEventListener('resize', resize);
   init();
