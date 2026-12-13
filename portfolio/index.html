@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nitin — Developer & Builder</title>
+<meta name="description" content="Portfolio of Nitin (@Nitin-Linux) — builder of Social__Box, JARVIS AI and GW eSports panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#top">N<span>.dev</span></a>
+  <nav class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact" class="nav-cta">Contact</a>
+  </nav>
+</header>
+
+<div class="zoom-wrap" id="zoomWrap">
+  <section class="hero" id="top">
+    <div class="hero-stage" id="heroStage">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-content" id="heroContent">
+        <p class="hero-kicker mono">Hi, my name is</p>
+        <h1 class="hero-name">Nitin<span class="accent">.</span></h1>
+        <p class="hero-tag">I build tools, bots &amp; AI experiences<br>that people remember.</p>
+        <div class="hero-meta mono">
+          <span>@Nitin-Linux</span><i></i><span>on GitHub since 2025</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#projects">See my work</a>
+          <a class="btn btn-ghost" href="https://github.com/Nitin-Linux" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+      <div class="scroll-hint mono" id="scrollHint">scroll<span class="scroll-line"></span></div>
+    </div>
+  </section>
+</div>
+
+<section class="about" id="about">
+  <div class="section-head reveal">
+    <span class="section-num mono">01</span>
+    <h2>About me</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        I'm <strong>Nitin</strong> — a developer who loves building things that feel alive.
+        From a <span class="accent-mono mono">bruteforce security framework</span> that runs on a phone,
+        to a <span class="accent-mono mono">JARVIS-style personal AI</span> with voice and memory,
+        to complete <span class="accent-mono mono">eSports panels</span> on Firebase — I turn ideas into working products.
+      </p>
+      <p>
+        I work mostly with <strong>Python, Bash, JavaScript and HTML/CSS</strong>, I'm comfortable deep in
+        <strong>Linux, Termux and Kali</strong>, and I enjoy the part where code meets
+        real people: HUDs, boot sequences, voice, and motion.
+      </p>
+      <p class="about-quote mono">"Build it like Iron Man would."</p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat"><span class="stat-num" data-count="3">0</span><span class="stat-label">flagship projects</span></div>
+      <div class="stat"><span class="stat-num" data-count="30">0</span><span class="stat-label">+ commits shipped</span></div>
+      <div class="stat"><span class="stat-num" data-count="2025">0</span><span class="stat-label">coding since</span></div>
+      <div class="stat"><span class="stat-num" data-count="1">0</span><span class="stat-label">AI with a personality</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="skills" id="skills">
+  <div class="section-head reveal">
+    <span class="section-num mono">02</span>
+    <h2>Skills</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">⌘</div>
+      <h3>Languages</h3>
+      <p class="mono">Python · Bash · JavaScript · HTML/CSS</p>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🛡</div>
+      <h3>Security &amp; Linux</h3>
+      <p class="mono">Kali · Termux · pentesting tools · networking</p>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚡</div>
+      <h3>Web &amp; Backend</h3>
+      <p class="mono">Firebase · REST APIs · static sites · admin panels</p>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤖</div>
+      <h3>AI &amp; Automation</h3>
+      <p class="mono">LLM apps · voice interfaces · agents · deploy pipelines</p>
+    </div>
+  </div>
+</section>
+
+<section class="projects" id="projects">
+  <div class="section-head reveal">
+    <span class="section-num mono">03</span>
+    <h2>Projects</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="project-list">
+
+    <a class="project reveal" href="https://github.com/Nitin-Linux/Social__Box" target="_blank" rel="noopener">
+      <div class="project-body">
+        <p class="project-kicker mono">Featured · Security</p>
+        <h3>Social__Box</h3>
+        <p class="project-desc">A bruteforce attack framework for Facebook, Gmail, Instagram and Twitter — fully runnable from Termux on Android. Install script, module-based attack engine and a terminal UI built for phones.</p>
+        <p class="project-stack mono">Bash · Python · Tor · Termux</p>
+      </div>
+      <div class="project-arrow mono">↗</div>
+    </a>
+
+    <a class="project reveal" href="https://github.com/Nitin-Linux/Social__Box" target="_blank" rel="noopener">
+      <div class="project-body">
+        <p class="project-kicker mono">AI · Voice</p>
+        <h3>JARVIS — Personal AI</h3>
+        <p class="project-desc">An Iron-Man style assistant: multi-user chat, memory training, a safety layer, voice-to-voice mode with JARVIS and FRIDAY personalities, a boot sequence, diagnostics and a self-programming Code Lab. Deployed on Vercel.</p>
+        <p class="project-stack mono">JavaScript · Web Speech · Serverless · Vercel</p>
+      </div>
+      <div class="project-arrow mono">↗</div>
+    </a>
+
+    <a class="project reveal" href="https://github.com/Nitin-Linux/Social__Box" target="_blank" rel="noopener">
+      <div class="project-body">
+        <p class="project-kicker mono">Full stack</p>
+        <h3>GW eSports Panels</h3>
+        <p class="project-desc">Complete eSports platform panels — public landing, user panel and admin panel — wired to Firebase auth and realtime data, with support links connected to a WhatsApp community.</p>
+        <p class="project-stack mono">HTML/CSS · JavaScript · Firebase</p>
+      </div>
+      <div class="project-arrow mono">↗</div>
+    </a>
+
+    <a class="project reveal" href="https://github.com/Nitin-Linux/Social__Box" target="_blank" rel="noopener">
+      <div class="project-body">
+        <p class="project-kicker mono">Creative coding</p>
+        <h3>Living ASCII Portrait</h3>
+        <p class="project-desc">A photo-to-ASCII engine that imports any portrait and rebuilds it character by character using original build-script math — the same tech that powers the intro animation of this page.</p>
+        <p class="project-stack mono">Canvas · JavaScript · image processing</p>
+      </div>
+      <div class="project-arrow mono">↗</div>
+    </a>
+
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="section-head reveal">
+    <span class="section-num mono">04</span>
+    <h2>Contact</h2>
+    <div class="section-rule"></div>
+  </div>
+  <div class="contact-inner reveal">
+    <p class="contact-big">Got an idea?<br><span class="accent">Let's build it.</span></p>
+    <p class="contact-sub">My inbox is always open — whether it's a project, a collab or just a hello.</p>
+    <div class="contact-actions">
+      <a class="btn btn-solid" href="mailto:rishin707@gmail.com">Say hello</a>
+      <a class="btn btn-ghost" href="https://github.com/Nitin-Linux" target="_blank" rel="noopener">github.com/Nitin-Linux ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer mono">
+  <p>Designed &amp; built by <span class="accent-mono">Nitin</span> · <a href="https://github.com/Nitin-Linux" target="_blank" rel="noopener">@Nitin-Linux</a> · <span id="year"></span></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
