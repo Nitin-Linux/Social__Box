@@ -315,6 +315,92 @@
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  /* ---------- multi-cursor build (About) ---------- */
+  const CURSORS = [
+    { color: '#e8937a', label: 'nitin' },
+    { color: '#b0764f', label: 'builder' },
+    { color: '#857e75', label: 'design' }
+  ];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function makeCursor(spec) {
+    const el = document.createElement('div');
+    el.className = 'build-cursor';
+    el.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="' + spec.color +
+      '" stroke="#fffdf9" stroke-width="1.2" d="M4 2 L4 20 L9 15.5 L12 22 L15 20.5 L12 14.5 L18.5 14 Z"/></svg>' +
+      '<span style="background:' + spec.color + '">' + spec.label + '</span>';
+    el.style.opacity = '0';
+    return el;
+  }
+
+  async function buildAbout() {
+    const section = document.querySelector('.about');
+    if (!section || section.dataset.buildRan) return;
+    section.dataset.buildRan = '1';
+
+    const targets = [...section.querySelectorAll('[data-build]')];
+    if (!targets.length) return;
+
+    if (reduced) {
+      targets.forEach(t => t.classList.add('built'));
+      return;
+    }
+
+    const cursors = CURSORS.map(spec => {
+      const c = makeCursor(spec);
+      c.style.left = rand(10, 60) + '%';
+      c.style.top = rand(5, 40) + '%';
+      section.appendChild(c);
+      return c;
+    });
+    await sleep(60);
+    cursors.forEach(c => { c.style.opacity = '1'; });
+    await sleep(500);
+
+    const place = async (target, cursor, i) => {
+      const srect = section.getBoundingClientRect();
+      const trect = target.getBoundingClientRect();
+      const x = trect.left - srect.left + trect.width * (0.35 + Math.random() * 0.3);
+      const y = trect.top - srect.top + trect.height * 0.5;
+      cursor.style.transitionDuration = (0.45 + Math.random() * 0.35) + 's, ' + (0.45 + Math.random() * 0.35) + 's, 0.3s';
+      cursor.style.left = x + 'px';
+      cursor.style.top = y + 'px';
+      await sleep(480 + Math.random() * 300);
+      cursor.classList.add('click');
+      const ripple = document.createElement('span');
+      ripple.className = 'build-ripple';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      section.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+      target.classList.add('built');
+      const counters = target.querySelectorAll('[data-count]');
+      if (counters.length) counters.forEach(runCounter);
+      await sleep(240);
+      cursor.classList.remove('click');
+    };
+
+    for (let i = 0; i < targets.length; i++) {
+      place(targets[i], cursors[i % cursors.length], i);
+      await sleep(420);
+    }
+    await sleep(1100);
+    cursors.forEach(c => { c.style.opacity = '0'; });
+    setTimeout(() => cursors.forEach(c => c.remove()), 600);
+  }
+
+  const buildIO = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        buildAbout();
+        buildIO.disconnect();
+      }
+    });
+  }, { threshold: 0.2 });
+  const aboutSection = document.querySelector('.about');
+  if (aboutSection) buildIO.observe(aboutSection);
+
   window.addEventListener('resize', resize);
   init();
   onScroll();
