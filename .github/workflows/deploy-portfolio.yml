@@ -2,7 +2,7 @@ name: Deploy Portfolio to Vercel
 
 on:
   push:
-    branches: [main, vibe/nitin-portfolio-56093c]
+    branches: [main]
     paths:
       - "portfolio/**"
       - ".github/workflows/deploy-portfolio.yml"
