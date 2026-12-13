@@ -10,6 +10,7 @@
   const nav = document.getElementById('nav');
   const glow = document.getElementById('cursorGlow');
   const progress = document.getElementById('progress');
+  const buildStatus = document.getElementById('buildStatus');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const RAMP = ' .,:;-~=+*!?#%@08&$';
@@ -336,16 +337,27 @@
 
   async function buildAbout() {
     const section = document.querySelector('.about');
-    if (!section || section.dataset.buildRan) return;
-    section.dataset.buildRan = '1';
+    if (!section || buildRunning) return;
+    buildRunning = true;
 
     const targets = [...section.querySelectorAll('[data-build]')];
-    if (!targets.length) return;
+    if (!targets.length) { buildRunning = false; return; }
+
+    targets.forEach(t => {
+      t.classList.remove('built');
+      t.querySelectorAll('[data-count]').forEach(c => {
+        delete c.dataset.done;
+        c.textContent = '0';
+      });
+    });
 
     if (reduced) {
       targets.forEach(t => t.classList.add('built'));
+      buildRunning = false;
       return;
     }
+
+    buildStatus.classList.add('show');
 
     const cursors = CURSORS.map(spec => {
       const c = makeCursor(spec);
@@ -388,14 +400,15 @@
     await sleep(1100);
     cursors.forEach(c => { c.style.opacity = '0'; });
     setTimeout(() => cursors.forEach(c => c.remove()), 600);
+    buildStatus.classList.remove('show');
+    buildRunning = false;
   }
+
+  let buildRunning = false;
 
   const buildIO = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      if (en.isIntersecting) {
-        buildAbout();
-        buildIO.disconnect();
-      }
+      if (en.isIntersecting) buildAbout();
     });
   }, { threshold: 0.2 });
   const aboutSection = document.querySelector('.about');

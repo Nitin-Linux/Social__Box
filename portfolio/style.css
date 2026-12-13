@@ -617,6 +617,43 @@ section { position: relative; z-index: 2; }
   to { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
 }
 
+/* ---------- BUILDING status ---------- */
+.build-status {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 24px);
+  z-index: 70;
+  background: #2e2a26;
+  color: #f4b8a0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 5px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  box-shadow: 0 12px 40px rgba(46, 42, 38, 0.25);
+  opacity: 0;
+  transition: opacity 0.4s, transform 0.4s;
+  pointer-events: none;
+}
+.build-status.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.build-status::after {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  text-align: left;
+  animation: dots 1.2s steps(4) infinite;
+}
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 899px) {
   .hero-stage { transform-origin: 50% 58%; }
