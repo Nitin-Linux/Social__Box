@@ -40,6 +40,30 @@ body::before {
 
 .mono { font-family: var(--mono); }
 
+/* ---------- grain texture ---------- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 80;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- scroll progress ---------- */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--grad);
+  z-index: 90;
+  transition: width 0.08s linear;
+}
+
 .accent { color: var(--peach-deep); }
 .accent-mono { color: var(--peach-deep); font-family: var(--mono); }
 
@@ -165,6 +189,12 @@ body::before {
   margin-bottom: 18px;
   letter-spacing: 1px;
 }
+.caret {
+  color: var(--peach-deep);
+  animation: blink 1.1s steps(1) infinite;
+  margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
 
 .hero-name {
   font-size: clamp(56px, 10vw, 124px);
@@ -224,7 +254,21 @@ body::before {
   background: var(--grad);
   color: #fffdf9;
   font-weight: 700;
+  position: relative;
+  overflow: hidden;
 }
+.btn-solid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+.btn-solid:hover::after { left: 130%; }
 .btn-solid:hover { transform: translateY(-3px); box-shadow: 0 14px 38px rgba(217, 126, 92, 0.35); }
 .btn-ghost {
   border: 1px solid rgba(46, 42, 38, 0.18);
@@ -267,6 +311,43 @@ body::before {
   100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
+/* ---------- marquee ---------- */
+.marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(115deg, #f4b8a0, #e8937a 50%, #d97e5c);
+  padding: 18px 0;
+  position: relative;
+  z-index: 2;
+  transform: rotate(-1.2deg) scale(1.02);
+}
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+.marquee-track span {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #fffdf9;
+  white-space: nowrap;
+}
+.marquee-track i {
+  font-family: var(--mono);
+  font-style: normal;
+  color: rgba(255, 253, 249, 0.6);
+  font-size: 16px;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
 /* ---------- sections ---------- */
 section { position: relative; z-index: 2; }
 
@@ -281,7 +362,24 @@ section { position: relative; z-index: 2; }
   align-items: center;
   gap: 18px;
   margin-bottom: 70px;
+  position: relative;
 }
+.ghost {
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: clamp(90px, 15vw, 170px);
+  font-weight: 700;
+  letter-spacing: -4px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(46, 42, 38, 0.1);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 0;
+}
+.section-num, .section-head h2 { position: relative; z-index: 1; }
 .section-num {
   font-size: 14px;
   background: var(--grad);
@@ -372,7 +470,21 @@ section { position: relative; z-index: 2; }
   border-color: rgba(232, 147, 122, 0.55);
   box-shadow: 0 16px 44px rgba(217, 126, 92, 0.16);
 }
-.skill-icon { font-size: 28px; margin-bottom: 18px; }
+.skill-icon {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+  display: inline-block;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  border: 1px solid rgba(232, 147, 122, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
 .skill-card h3 { font-size: 18px; margin-bottom: 12px; }
 .skill-card p { color: var(--muted); font-size: 13px; line-height: 1.7; }
 

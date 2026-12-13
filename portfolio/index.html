@@ -14,6 +14,8 @@
 
 <div class="cursor-glow" id="cursorGlow"></div>
 
+<div class="progress" id="progress"></div>
+
 <header class="nav" id="nav">
   <a class="nav-logo" href="#top">N<span>.dev</span></a>
   <nav class="nav-links">
@@ -29,7 +31,7 @@
     <div class="hero-stage" id="heroStage">
       <canvas id="heroCanvas"></canvas>
       <div class="hero-content" id="heroContent">
-        <p class="hero-kicker mono">Hi, my name is</p>
+        <p class="hero-kicker mono">Hi, my name is<span class="caret">_</span></p>
         <h1 class="hero-name"><span class="name-text">Nitin</span><span class="accent">.</span></h1>
         <p class="hero-tag">I build tools, bots &amp; AI experiences<br>that people remember.</p>
         <div class="hero-meta mono">
@@ -45,8 +47,15 @@
   </section>
 </div>
 
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i><span>Nitin</span><i>//</i><span>Developer</span><i>//</i><span>Builder</span><i>//</i><span>Creator</span><i>//</i>
+  </div>
+</div>
+
 <section class="about" id="about">
   <div class="section-head reveal">
+    <span class="ghost" aria-hidden="true">About</span>
     <span class="section-num mono">01</span>
     <h2>About me</h2>
     <div class="section-rule"></div>
@@ -77,28 +86,29 @@
 
 <section class="skills" id="skills">
   <div class="section-head reveal">
+    <span class="ghost" aria-hidden="true">Skills</span>
     <span class="section-num mono">02</span>
     <h2>Skills</h2>
     <div class="section-rule"></div>
   </div>
   <div class="skills-grid">
     <div class="skill-card reveal">
-      <div class="skill-icon">⌘</div>
+      <div class="skill-icon mono">&lt;/&gt;</div>
       <h3>Languages</h3>
       <p class="mono">Python · Bash · JavaScript · HTML/CSS</p>
     </div>
     <div class="skill-card reveal">
-      <div class="skill-icon">🛡</div>
+      <div class="skill-icon mono">#!</div>
       <h3>Security &amp; Linux</h3>
       <p class="mono">Kali · Termux · pentesting tools · networking</p>
     </div>
     <div class="skill-card reveal">
-      <div class="skill-icon">⚡</div>
+      <div class="skill-icon mono">{;}</div>
       <h3>Web &amp; Backend</h3>
       <p class="mono">Firebase · REST APIs · static sites · admin panels</p>
     </div>
     <div class="skill-card reveal">
-      <div class="skill-icon">🤖</div>
+      <div class="skill-icon mono">~$</div>
       <h3>AI &amp; Automation</h3>
       <p class="mono">LLM apps · voice interfaces · agents · deploy pipelines</p>
     </div>
@@ -107,6 +117,7 @@
 
 <section class="projects" id="projects">
   <div class="section-head reveal">
+    <span class="ghost" aria-hidden="true">Work</span>
     <span class="section-num mono">03</span>
     <h2>Projects</h2>
     <div class="section-rule"></div>
@@ -154,6 +165,7 @@
 
 <section class="contact" id="contact">
   <div class="section-head reveal">
+    <span class="ghost" aria-hidden="true">Contact</span>
     <span class="section-num mono">04</span>
     <h2>Contact</h2>
     <div class="section-rule"></div>

@@ -9,6 +9,7 @@
   const zoomWrap = document.getElementById('zoomWrap');
   const nav = document.getElementById('nav');
   const glow = document.getElementById('cursorGlow');
+  const progress = document.getElementById('progress');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const RAMP = ' .,:;-~=+*!?#%@08&$';
@@ -274,6 +275,9 @@
     else if (finished) scrollHint.style.opacity = '1';
 
     nav.classList.toggle('scrolled', window.scrollY > 40);
+    const doc = document.documentElement;
+    const sp = clamp(window.scrollY / (doc.scrollHeight - vh), 0, 1);
+    progress.style.width = (sp * 100) + '%';
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
