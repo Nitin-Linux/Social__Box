@@ -154,7 +154,7 @@ body::after {
   align-items: center;
   justify-content: center;
   will-change: transform, opacity;
-  transform-origin: 82% 60%;
+  transform-origin: 50% 60%;
 }
 
 #heroCanvas {

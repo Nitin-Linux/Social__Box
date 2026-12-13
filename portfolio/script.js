@@ -42,7 +42,7 @@
     const scale = Math.min(W / image.width, H / image.height) * 0.82;
     const pw = image.width * scale;
     const ph = image.height * scale;
-    const x = W >= 900 ? W - pw - W * 0.06 : (W - pw) / 2;
+    const x = (W - pw) / 2;
     const y = (H - ph) / 2 + H * 0.05;
     return { x, y, w: pw, h: ph };
   }
