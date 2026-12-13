@@ -1,0 +1,34 @@
+name: Deploy Portfolio to Vercel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio/**"
+      - ".github/workflows/deploy-portfolio.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Deploy to Vercel
+        working-directory: portfolio
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ]; then
+            echo "ERROR: VERCEL_TOKEN secret khali/missing hai!"
+            exit 1
+          fi
+          npx vercel@latest link --yes --project nitin-portfolio --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tee deploy.log
+          npx vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tee -a deploy.log
+      - name: Show deployed URL
+        working-directory: portfolio
+        run: |
+          URL=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy.log | tail -1)
+          echo "Portfolio deployed at: $URL"
