@@ -279,9 +279,6 @@
     const doc = document.documentElement;
     const sp = clamp(window.scrollY / (doc.scrollHeight - vh), 0, 1);
     progress.style.width = (sp * 100) + '%';
-
-    const ar = aboutSection && aboutSection.getBoundingClientRect();
-    if (ar && ar.top < vh * 0.85 && ar.bottom > 0) buildAbout();
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -402,12 +399,18 @@
   }
 
   let buildRunning = false;
+  let sectionWasOut = true;
 
   const buildIO = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      if (en.isIntersecting) buildAbout();
+      if (en.isIntersecting) {
+        if (sectionWasOut) buildAbout();
+        sectionWasOut = false;
+      } else {
+        sectionWasOut = true;
+      }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: [0, 0.12], rootMargin: '0px 0px -8% 0px' });
   const aboutSection = document.querySelector('.about');
   if (aboutSection) buildIO.observe(aboutSection);
 
