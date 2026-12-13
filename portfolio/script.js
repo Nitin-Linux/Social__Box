@@ -11,13 +11,14 @@
   const glow = document.getElementById('cursorGlow');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const PHOTOS = ['nitin.jpg'];
-  const RAMP = ' .:-=+*#%@';
+  const RAMP = ' .,:;-~=+*!?#%@08&$';
+  const CELL_ASPECT = 1.345;
+  const CODE_CHARS = '{}<>/*;=+#%&$@!?018-_.:'.split('');
   const GREEN = [75, 225, 195];
 
   let W = 0, H = 0, dpr = 1;
   let cells = [];
-  let gridDone = false;
+  let photoRect = null;
   let img = null;
   let start = 0;
   let finished = false;
@@ -27,51 +28,94 @@
   const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  const T_SCATTER = 1400;
-  const T_ASCII = 2600;
+  const T_SCATTER = 1500;
+  const T_ASCII = 2800;
+  const T_HOLD = 700;
   const T_COLOR = 2000;
   const T_FADE = 900;
-  const T_TOTAL = T_SCATTER + T_ASCII + T_COLOR + T_FADE;
+  const T_TOTAL = T_SCATTER + T_ASCII + T_HOLD + T_COLOR + T_FADE;
 
-  function sampleImage(image, cols) {
-    const rows = Math.max(24, Math.round((image.height / image.width) * cols * 0.6));
+  function photoRectFor(image) {
+    const scale = Math.min(W / image.width, H / image.height) * 0.82;
+    const pw = image.width * scale;
+    const ph = image.height * scale;
+    const x = W >= 900 ? W - pw - W * 0.06 : (W - pw) / 2;
+    const y = (H - ph) / 2 + H * 0.05;
+    return { x, y, w: pw, h: ph };
+  }
+
+  function boxBlur(src, w, h, r) {
+    const tmp = new Float32Array(src.length);
+    const out = new Float32Array(src.length);
+    const win = r * 2 + 1;
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      let sum = 0;
+      for (let x = -r; x <= r; x++) sum += src[row + clamp(x, 0, w - 1)];
+      for (let x = 0; x < w; x++) {
+        tmp[row + x] = sum / win;
+        sum += src[row + clamp(x + r + 1, 0, w - 1)] - src[row + clamp(x - r, 0, w - 1)];
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      let sum = 0;
+      for (let y = -r; y <= r; y++) sum += tmp[clamp(y, 0, h - 1) * w + x];
+      for (let y = 0; y < h; y++) {
+        out[y * w + x] = sum / win;
+        sum += tmp[clamp(y + r + 1, 0, h - 1) * w + x] - tmp[clamp(y - r, 0, w - 1)];
+      }
+    }
+    return out;
+  }
+
+  function sampleImage(image, rect, cols) {
+    const rows = clamp(Math.round((image.height / image.width) * cols / CELL_ASPECT), 24, 140);
     const off = document.createElement('canvas');
     off.width = cols;
     off.height = rows;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', { willReadFrequently: true });
     octx.drawImage(image, 0, 0, cols, rows);
     const data = octx.getImageData(0, 0, cols, rows).data;
 
-    const portraitW = Math.min(W, H) * 0.52;
-    const cellW = portraitW / cols;
-    const cellH = cellW * 1.66;
-    const gridW = cols * cellW;
-    const gridH = rows * cellH;
-    const ox = (W - gridW) / 2;
-    const oy = (H - gridH) / 2;
+    const raw = new Float32Array(cols * rows);
+    for (let i = 0, p = 0; i < raw.length; i++, p += 4) {
+      raw[i] = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
+    }
+    const smooth = boxBlur(raw, cols, rows, 2);
+    const sorted = Float32Array.from(raw).sort();
+    const p90 = sorted[Math.floor(sorted.length * 0.9)];
+
+    const cellW = rect.w / cols;
+    const cellH = rect.h / rows;
 
     const list = [];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const i = (r * cols + c) * 4;
-        const br = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
-        const edge = Math.hypot(c - cols / 2, r - rows / 2);
+        const i = r * cols + c;
+        const mix = 0.5 * smooth[i] + 0.35 * raw[i] + 0.15 * p90;
+        const v = clamp(mix, 0, 255);
+        const idx = v < 10 ? 0 : Math.max(1, Math.floor(Math.pow(v / 255, 0.9) * (RAMP.length - 1)));
+        const p = i * 4;
+        const br = raw[i] / 255;
+        const edge = Math.hypot(c - cols / 2, (r - rows * 0.35) / 1.4);
         list.push({
-          gx: ox + c * cellW + cellW / 2,
-          gy: oy + r * cellH + cellH / 2,
+          gx: rect.x + c * cellW + cellW / 2,
+          gy: rect.y + r * cellH + cellH / 2,
           sx: rand(-0.15, 1.15) * W,
-          sy: Math.random() < 0.5 ? rand(-0.25, -0.02) * H : rand(1.02, 1.3) * H,
+          sy: Math.random() < 0.5 ? rand(-0.3, -0.02) * H : rand(1.05, 1.35) * H,
           br,
-          color: [data[i], data[i + 1], data[i + 2]],
-          ch: RAMP[clamp(Math.floor(br * RAMP.length), 0, RAMP.length - 1)],
-          delay: (edge / (cols * 0.75)) * 900 + rand(0, 500),
+          color: [data[p], data[p + 1], data[p + 2]],
+          ch: RAMP[idx],
+          code: CODE_CHARS[(Math.random() * CODE_CHARS.length) | 0],
+          delay: (edge / (cols * 0.8)) * 1000 + rand(0, 450),
           jit: rand(0, Math.PI * 2),
-          size: cellH * 0.92,
-          cw: cellW
+          size: cellH * 0.95,
+          cw: cellW,
+          hue: c / cols
         });
       }
     }
-    return { cells: list, cellH, gridH, oy };
+    return list;
   }
 
   function resize() {
@@ -85,15 +129,13 @@
   }
 
   function drawPhoto(alpha) {
+    const r = photoRect;
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.globalAlpha = alpha;
-    const scale = Math.max(W / img.width, H / img.height) * 0.72;
-    const w = img.width * scale;
-    const h = img.height * scale;
-    ctx.shadowColor = 'rgba(124, 107, 255, 0.35)';
-    ctx.shadowBlur = 80;
-    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.shadowColor = 'rgba(139, 92, 246, 0.4)';
+    ctx.shadowBlur = 90;
+    ctx.drawImage(img, r.x, r.y, r.w, r.h);
     ctx.restore();
   }
 
@@ -103,8 +145,8 @@
 
     const scatterP = clamp(t / T_SCATTER, 0, 1);
     const asciiT = t - T_SCATTER;
-    const colorT = t - T_SCATTER - T_ASCII;
-    const fadeT = t - T_SCATTER - T_ASCII - T_COLOR;
+    const colorT = t - T_SCATTER - T_ASCII - T_HOLD;
+    const fadeT = t - T_SCATTER - T_ASCII - T_HOLD - T_COLOR;
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -116,46 +158,49 @@
         const p = easeOutCubic(scatterP);
         const x = c.sx + (c.gx - c.sx) * p;
         const y = c.sy + (c.gy - c.sy) * p;
-        ctx.globalAlpha = 0.5 + 0.4 * p;
-        ctx.fillStyle = `rgb(${GREEN[0]},${GREEN[1]},${GREEN[2]})`;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(1, c.cw * 0.18), 0, Math.PI * 2);
-        ctx.fill();
+        const g = Math.round(GREEN[0] + (139 - GREEN[0]) * c.hue);
+        ctx.globalAlpha = 0.35 + 0.45 * p;
+        ctx.fillStyle = `rgb(${g},${Math.round(180 + 40 * (1 - c.hue))},${Math.round(230 - 30 * c.hue)})`;
+        ctx.font = `500 ${c.size * 0.8}px 'JetBrains Mono', monospace`;
+        ctx.fillText(c.code, x, y);
         continue;
       }
 
       const at = asciiT - c.delay;
       if (at <= 0) continue;
-      const ap = clamp(at / 600, 0, 1);
-      const jp = clamp(at / 250, 0, 1);
-      const jitter = (1 - jp) * 6;
+      const ap = clamp(at / 550, 0, 1);
+      const pop = 0.6 + 0.4 * ap;
+      const jp = clamp(at / 300, 0, 1);
+      const jitter = (1 - jp) * 7;
 
-      let cr = GREEN[0], cg = GREEN[1], cb = GREEN[2];
+      let cr = Math.round(34 + 165 * c.hue);
+      let cg = Math.round(211 - 60 * c.hue);
+      let cb = Math.round(238 - 60 * c.hue);
       let rectA = 0;
 
       if (colorT > 0) {
-        const rowDelay = ((c.gy - 0) / H) * T_COLOR * 0.7;
-        const cp = clamp((colorT - rowDelay) / (T_COLOR * 0.35), 0, 1);
-        cr = GREEN[0] + (c.color[0] - GREEN[0]) * cp;
-        cg = GREEN[1] + (c.color[1] - GREEN[1]) * cp;
-        cb = GREEN[2] + (c.color[2] - GREEN[2]) * cp;
-        rectA = cp * 0.55;
+        const rowDelay = (c.gy / H) * T_COLOR * 0.65;
+        const cp = clamp((colorT - rowDelay) / (T_COLOR * 0.4), 0, 1);
+        cr += (c.color[0] - cr) * cp;
+        cg += (c.color[1] - cg) * cp;
+        cb += (c.color[2] - cb) * cp;
+        rectA = cp * 0.6;
       }
 
-      if (c.br > 0.1) {
+      if (c.br > 0.09 && c.ch !== ' ') {
         if (rectA > 0) {
           ctx.fillStyle = `rgba(${c.color[0]},${c.color[1]},${c.color[2]},${rectA})`;
           ctx.fillRect(c.gx - c.cw / 2, c.gy - c.size / 2, c.cw, c.size);
         }
-        ctx.globalAlpha = ap * (0.35 + c.br * 0.65);
+        ctx.globalAlpha = ap * (0.4 + c.br * 0.6);
         ctx.fillStyle = `rgb(${cr | 0},${cg | 0},${cb | 0})`;
-        ctx.font = `500 ${c.size}px 'JetBrains Mono', monospace`;
-        ctx.fillText(c.ch, c.gx + Math.sin(c.jit + now / 90) * jitter, c.gy);
+        ctx.font = `500 ${c.size * pop}px 'JetBrains Mono', monospace`;
+        ctx.fillText(c.ch, c.gx + Math.sin(c.jit + now / 85) * jitter, c.gy);
       } else {
-        ctx.globalAlpha = ap * 0.25;
-        ctx.fillStyle = `rgba(${GREEN[0]},${GREEN[1]},${GREEN[2]},1)`;
+        ctx.globalAlpha = ap * 0.22;
+        ctx.fillStyle = `rgba(${cr | 0},${cg | 0},${cb | 0},1)`;
         ctx.beginPath();
-        ctx.arc(c.gx, c.gy, Math.max(0.8, c.cw * 0.12), 0, Math.PI * 2);
+        ctx.arc(c.gx, c.gy, Math.max(0.7, c.cw * 0.1), 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -165,23 +210,17 @@
     if (fadeT > 0) {
       const fp = clamp(fadeT / T_FADE, 0, 1);
       const eased = easeInOut(fp);
-      drawPhotoOverAscii(eased);
+      ctx.save();
+      ctx.globalAlpha = eased;
+      const r = photoRect;
+      ctx.shadowColor = 'rgba(139, 92, 246, 0.4)';
+      ctx.shadowBlur = 90;
+      ctx.drawImage(img, r.x, r.y, r.w, r.h);
+      ctx.restore();
       if (fp >= 1) { finished = true; showContent(); drawPhoto(1); return; }
     }
 
     requestAnimationFrame(drawFrame);
-  }
-
-  function drawPhotoOverAscii(p) {
-    ctx.save();
-    ctx.globalAlpha = p;
-    const scale = Math.max(W / img.width, H / img.height) * 0.72;
-    const w = img.width * scale;
-    const h = img.height * scale;
-    ctx.shadowColor = 'rgba(124, 107, 255, 0.35)';
-    ctx.shadowBlur = 80;
-    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-    ctx.restore();
   }
 
   function showContent() {
@@ -191,9 +230,9 @@
 
   function startIntro() {
     resize();
-    const cols = W < 700 ? 52 : 84;
-    const s = sampleImage(img, cols);
-    cells = s.cells;
+    photoRect = photoRectFor(img);
+    const cols = W < 700 ? 64 : 96;
+    cells = sampleImage(img, photoRect, cols);
     if (reduced) {
       finished = true;
       drawPhoto(1);
@@ -210,7 +249,7 @@
     image.onerror = () => {
       heroContent.classList.add('visible');
     };
-    image.src = PHOTOS[0];
+    image.src = 'nitin.jpg';
   }
 
   /* ---------- scroll zoom ---------- */
@@ -220,7 +259,7 @@
     const p = clamp(window.scrollY / total, 0, 1);
 
     if (finished || reduced) {
-      const zoom = 1 + easeInOut(p) * 4.5;
+      const zoom = 1 + easeInOut(p) * 4.2;
       const fade = 1 - clamp((p - 0.55) / 0.35, 0, 1);
       stage.style.transform = `scale(${zoom})`;
       stage.style.opacity = String(fade);
