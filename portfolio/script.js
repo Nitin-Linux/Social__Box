@@ -39,11 +39,12 @@
   const T_TOTAL = T_SCATTER + T_ASCII + T_HOLD + T_COLOR + T_FADE;
 
   function photoRectFor(image) {
-    const scale = Math.min(W / image.width, H / image.height) * 0.82;
+    let scale = Math.min(W / image.width, H / image.height) * (W < 900 ? 0.55 : 0.76);
+    if (W >= 900) scale = Math.min(scale, 430 / image.width);
     const pw = image.width * scale;
     const ph = image.height * scale;
     const x = (W - pw) / 2;
-    const y = (H - ph) / 2 + H * 0.05;
+    const y = W < 900 ? H * 0.07 : (H - ph) / 2 + H * 0.03;
     return { x, y, w: pw, h: ph };
   }
 

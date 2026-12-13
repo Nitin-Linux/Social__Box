@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -32,15 +32,24 @@
     <div class="hero-stage" id="heroStage">
       <canvas id="heroCanvas"></canvas>
       <div class="hero-content" id="heroContent">
-        <p class="hero-kicker mono">Hi, my name is<span class="caret">_</span></p>
-        <h1 class="hero-name"><span class="name-text">Nitin</span><span class="accent">.</span></h1>
-        <p class="hero-tag">I build tools, bots &amp; AI experiences<br>that people remember.</p>
-        <div class="hero-meta mono">
-          <span>Developer</span><i></i><span>Building since 2025</span>
+        <div class="hero-left">
+          <p class="hero-kicker mono">Hi, my name is<span class="caret">_</span></p>
+          <h1 class="hero-name"><span class="name-text">Nitin</span><span class="accent">.</span></h1>
+          <p class="hero-tag">I build tools, bots &amp; AI experiences<br>that people remember.</p>
+          <div class="hero-meta mono">
+            <span>Developer</span><i></i><span>Building since 2025</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-solid" href="#projects">See my work</a>
+            <a class="btn btn-ghost" href="#contact">Contact me</a>
+          </div>
         </div>
-        <div class="hero-actions">
-          <a class="btn btn-solid" href="#projects">See my work</a>
-          <a class="btn btn-ghost" href="#contact">Contact me</a>
+        <div class="hero-center" aria-hidden="true"></div>
+        <div class="hero-side mono">
+          <div class="side-item"><span class="side-key">ROLE</span><span>Developer &amp; Builder</span></div>
+          <div class="side-item"><span class="side-key">STACK</span><span>Python · Bash · JS</span></div>
+          <div class="side-item"><span class="side-key">FOCUS</span><span>Security · AI · Web</span></div>
+          <div class="side-item"><span class="side-key">VIBE</span><span>Iron Man mode, always</span></div>
         </div>
       </div>
       <div class="scroll-hint mono" id="scrollHint">scroll<span class="scroll-line"></span></div>
@@ -185,6 +194,6 @@
   <p>Designed &amp; built by <span class="accent-mono">Nitin</span> · <span id="year"></span></p>
 </footer>
 
-<script src="script.js?v=8"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>
