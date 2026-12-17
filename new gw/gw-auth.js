@@ -1,4 +1,4 @@
-// GW Esports — real auth via Firebase (same project as admin panel)
+// GW Esports — real auth + database via Firebase (same project as admin panel)
 const GW_FB = {
     apiKey: "AIzaSyBH6tivGzGju9aeubEk-xgrXZgzQs6JCCo",
     dbUrl: "https://gw-esports-559b3-default-rtdb.asia-southeast1.firebasedatabase.app"
@@ -34,6 +34,75 @@ const GW = {
         window.top.location.href = "login.php";
     },
 
+    update(patch) {
+        const u = GW.user();
+        if (!u) return null;
+        const fresh = Object.assign({}, u, patch);
+        GW.save(fresh, !!localStorage.getItem(GW.SESSION_KEY));
+        return fresh;
+    },
+
+    // Balance fields old version use karta hai: depositBalance / wallet.deposit / coins
+    depositBalance(u) {
+        if (!u) return 0;
+        if (typeof u.depositBalance === "number") return u.depositBalance;
+        if (u.wallet && typeof u.wallet.deposit === "number") return u.wallet.deposit;
+        if (typeof u.coins === "number") return u.coins;
+        return 0;
+    },
+
+    winningBalance(u) {
+        if (!u) return 0;
+        if (u.wallet && typeof u.wallet.winning === "number") return u.wallet.winning;
+        if (typeof u.winningBalance === "number") return u.winningBalance;
+        if (typeof u.winnings === "number") return u.winnings;
+        return 0;
+    },
+
+    totalBalance(u) {
+        return GW.depositBalance(u) + GW.winningBalance(u);
+    },
+
+    // Fresh idToken (refresh karo agar expire ho gaya)
+    async getIdToken(force) {
+        const u = GW.user();
+        if (!u) return null;
+        if (!force && u.idToken && u.expiresAt && Date.now() < u.expiresAt - 60000) return u.idToken;
+        if (!u.refreshToken) return u.idToken || null;
+        try {
+            const res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + GW_FB.apiKey, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ grant_type: "refresh_token", refresh_token: u.refreshToken })
+            });
+            const d = await res.json();
+            if (!res.ok || !d.id_token) return u.idToken || null;
+            GW.update({
+                idToken: d.id_token,
+                refreshToken: d.refresh_token,
+                expiresAt: Date.now() + (Number(d.expires_in) || 3600) * 1000
+            });
+            return d.id_token;
+        } catch (e) { return u.idToken || null; }
+    },
+
+    async dbGet(path) {
+        const res = await fetch(GW_FB.dbUrl + "/" + path + ".json");
+        return res.ok ? res.json() : null;
+    },
+
+    async dbSet(path, value) {
+        const token = await GW.getIdToken();
+        if (!token) throw new Error("Login required");
+        const res = await fetch(GW_FB.dbUrl + "/" + path + ".json?auth=" + encodeURIComponent(token), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(value)
+        });
+        if (!res.ok) throw new Error("Database write failed (" + res.status + ")");
+        return true;
+    },
+
     async fetchProfile(uid) {
         try {
             const res = await fetch(GW_FB.dbUrl + "/users/" + encodeURIComponent(uid) + ".json");
@@ -47,17 +116,22 @@ const GW = {
         if (!u || !u.uid) return;
         const p = await GW.fetchProfile(u.uid);
         if (!p) return;
-        u.walletBalance = typeof p.walletBalance === "number" ? p.walletBalance : 0;
-        u.gameName = p.gameName || u.gameName;
-        GW.save(u, !!localStorage.getItem(GW.SESSION_KEY));
-        GW.paintBalance(u.walletBalance);
-        GW.paintGreeting(u.gameName);
+        GW.update({
+            gameName: p.gameName || u.gameName,
+            gameUID: p.gameUID || u.gameUID,
+            depositBalance: typeof p.depositBalance === "number" ? p.depositBalance : GW.depositBalance(p),
+            winningBalance: GW.winningBalance(p),
+            walletBalance: typeof p.walletBalance === "number" ? p.walletBalance : GW.totalBalance(p)
+        });
+        GW.paintBalance(GW.totalBalance(GW.user()));
+        GW.paintGreeting(GW.user().gameName);
     },
 
     paintBalance(val) {
         const bal = Number(val || 0).toFixed(2);
         document.querySelectorAll("#headerBalance, #walletBalance").forEach(el => { el.innerText = bal; });
         document.querySelectorAll("[data-gw-balance]").forEach(el => { el.innerText = "\u20B9 " + bal; });
+        document.querySelectorAll("[data-gw-balance-raw]").forEach(el => { el.innerText = bal; });
     },
 
     paintGreeting(name) {
@@ -76,6 +150,6 @@ const GW = {
         if (code.indexOf("EMAIL_EXISTS") > -1) return "Ye email pehle se registered hai. Login karo.";
         if (code.indexOf("WEAK_PASSWORD") > -1) return "Password kam se kam 6 characters ka hona chahiye.";
         if (code.indexOf("NETWORK") > -1) return "Network problem. Internet check karo.";
-        return "Kuch galat ho gaya. Dobara try karo. (" + code.split(":")[0].slice(0, 40) + ")";
+        return "Kuch galat ho gaya. Dobara try karo.";
     }
 };

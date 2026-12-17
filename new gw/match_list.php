@@ -198,9 +198,11 @@
             document.getElementById('modalLevel').innerText = minLvl + ' - ' + maxLvl;
             
             // Check balance immediately 
+            userBalance = GW.depositBalance(GW.user());
+            document.getElementById('modalBalance').innerText = userBalance.toFixed(2);
             if(userBalance < fee) {
                 showToast("Insufficient Balance! Redirecting...", "error");
-                setTimeout(() => window.location.href="deposit.php", 1500);
+                setTimeout(() => window.top.location.href="deposit.php", 1500);
                 return;
             }
             document.getElementById('joinModal').classList.add('show');
@@ -210,30 +212,54 @@
 
         function confirmJoin() {
             let btn = document.getElementById('confirmBtn');
-            btn.innerText = "Processing..."; btn.disabled = true;
-            
-            let formData = new FormData();
-            formData.append('action', 'join_match');
-            formData.append('tournament_id', currentTourId);
+            btn.innerText = "Joining..."; btn.disabled = true;
 
-            fetch('', { method: 'POST', body: formData })
-            .then(res => res.json())
-            .then(data => {
-                closeModal();
-                if(data.status === 'success') {
-                    showToast(data.msg, "success");
-                    // 1.5 Second baad reload taaki naya balance aur button update ho jaye
+            (async function () {
+                try {
+                    const u = GW.user();
+                    if (!u) { window.top.location.href = 'login.php'; return; }
+
+                    const t = await GW.dbGet('tournaments/' + currentTourId);
+                    if (!t) throw new Error('Tournament nahi mila.');
+
+                    const parts = (t.participants && typeof t.participants === 'object') ? t.participants : {};
+                    if (parts[u.uid]) throw new Error('Tu already joined hai is tournament me!');
+
+                    const curCount = Object.keys(parts).length;
+                    const total = Number(t.totalSlots || 0);
+                    if (total && curCount >= total) throw new Error('Tournament full ho gaya hai!');
+
+                    const bal = await GW.fetchProfile(u.uid);
+                    const dep = GW.depositBalance(bal || u);
+                    const fee = Number(t.entryFee || currentFee || 0);
+                    if (fee > dep) throw new Error('Balance kam hai. Pehle deposit kar (₹' + dep.toFixed(2) + ')');
+
+                    const entry = { uid: u.uid, tournamentId: currentTourId, title: t.name || '', entryFee: fee, status: 'joined', joinedAt: Date.now() };
+                    await GW.dbSet('tournamentEntries/' + u.uid + '/' + currentTourId, entry);
+                    await GW.dbSet('tournaments/' + currentTourId + '/participants/' + u.uid, {
+                        gameName: u.gameName || 'Player',
+                        gameUID: u.gameUID || '',
+                        email: u.email || '',
+                        joinedAt: Date.now()
+                    });
+                    await GW.dbSet('tournaments/' + currentTourId + '/joinedCount', curCount + 1);
+
+                    if (fee > 0) {
+                        const nd = dep - fee;
+                        await GW.dbSet('users/' + u.uid + '/wallet/deposit', nd);
+                        await GW.dbSet('users/' + u.uid + '/depositBalance', nd);
+                        await GW.dbSet('users/' + u.uid + '/coins', nd);
+                        GW.update({ depositBalance: nd, walletBalance: GW.winningBalance(u) + nd });
+                    }
+
+                    closeModal();
+                    showToast('Joined! Room details match time par milenge.', 'success');
                     setTimeout(() => window.location.reload(), 1500);
-                } else {
-                    showToast(data.msg, "error");
-                    btn.innerText = "Confirm & Pay"; btn.disabled = false;
+                } catch (err) {
+                    showToast(err.message || 'Network error. Please try again.', 'error');
+                    btn.innerText = 'Confirm & Pay'; btn.disabled = false;
                 }
-            })
-            .catch(err => {
-                closeModal();
-                showToast("Network error. Please try again.", "error");
-                btn.innerText = "Confirm & Pay"; btn.disabled = false;
-            });
+            })();
         }
 
         function showToast(msg, type) {
@@ -282,11 +308,14 @@
                 }
 
                 box.innerHTML = "";
+                const me = GW.user();
                 for (const t of list) {
                     const joined = Number(t.joinedCount || 0);
                     const slots = Number(t.totalSlots || 0) || 1;
                     const pct = Math.min(100, Math.round((joined / slots) * 100));
                     const done = t.status === "completed" || t.prizeDistributed === true;
+                    const parts = (t.participants && typeof t.participants === "object") ? t.participants : {};
+                    const iJoined = !!(me && parts[me.uid]);
 
                     const card = document.createElement("div");
                     card.className = "match-card";
@@ -308,17 +337,19 @@
                             '<div class="progress-bar"><div class="progress-fill" style="width: ' + pct + '%;"></div></div>' +
                         '</div>' +
                         (t.image ? '<img src="' + t.image + '" alt="Tournament" style="width:100%; border-radius:12px; margin-bottom:15px;">' : '') +
-                        (done
+                        ((done || iJoined)
                             ? '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-bottom:15px;">' +
                                 '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px;">' +
-                                    '<span style="color:var(--text-muted);">Room ID</span><strong style="color:var(--text-dark);">' + esc(t.roomId || "—") + '</strong></div>' +
+                                    '<span style="color:var(--text-muted);">Room ID</span><strong style="color:var(--text-dark);">' + esc(t.roomId || "Match time par") + '</strong></div>' +
                                 '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">' +
-                                    '<span style="color:var(--text-muted);">Room Password</span><strong style="color:var(--text-dark);">' + esc(t.roomPass || "—") + '</strong></div>' +
+                                    '<span style="color:var(--text-muted);">Room Password</span><strong style="color:var(--text-dark);">' + esc(t.roomPass || "Match time par") + '</strong></div>' +
                             '</div>' +
-                            '<button class="btn-join btn-joined" disabled><i class="fa-solid fa-circle-check"></i> Completed &bull; Prize Distributed</button>'
+                            (done
+                                ? '<button class="btn-join btn-joined" disabled><i class="fa-solid fa-circle-check"></i> Completed &bull; Prize Distributed</button>'
+                                : '<button class="btn-join btn-joined" disabled><i class="fa-solid fa-circle-check"></i> Joined &bull; Slot Confirm</button>')
                             : '<button class="btn-join"><i class="fa-solid fa-bolt"></i> Join Now &#8377;' + esc(t.entryFee != null ? t.entryFee : "") + '</button>'
                         );
-                    if (!done) {
+                    if (!done && !iJoined) {
                         const btn = card.querySelector(".btn-join");
                         btn.addEventListener("click", () => openJoinModal(t.id, t.name, Number(t.entryFee) || 0, t.prizePool != null ? t.prizePool : 0, 1, 80));
                     }

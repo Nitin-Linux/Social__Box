@@ -257,7 +257,12 @@
                         gameName: profile.gameName,
                         gameUID: profile.gameUID,
                         role: profile.role || 'user',
-                        walletBalance: typeof profile.walletBalance === 'number' ? profile.walletBalance : 0
+                        walletBalance: typeof profile.walletBalance === 'number' ? profile.walletBalance : 0,
+                        depositBalance: typeof profile.depositBalance === 'number' ? profile.depositBalance : 0,
+                        winningBalance: (profile.wallet && typeof profile.wallet.winning === 'number') ? profile.wallet.winning : 0,
+                        idToken: data.idToken,
+                        refreshToken: data.refreshToken,
+                        expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
                     }, remember);
 
                     if (remember) localStorage.setItem(GW.REMEMBER_KEY, email);

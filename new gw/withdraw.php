@@ -198,6 +198,15 @@
                                     <a href="add_upi.php" class="w-add-account-btn"><i class="fa-solid fa-plus"></i> Add UPI ID</a>
                             </div>
 
+            <!-- UPI INPUT (live withdrawal) -->
+            <div style="margin-top: 14px;">
+                <span class="input-label">UPI ID (Paisa isi par aayega)</span>
+                <div class="amount-input-wrapper" style="margin-top: 8px;">
+                    <span class="currency-symbol"><i class="fa-solid fa-at"></i></span>
+                    <input type="text" id="wUpiInput" class="amount-input" placeholder="name@okaxis" style="text-align:left;">
+                </div>
+            </div>
+
             <!-- Amount Card -->
             <div class="add-money-card">
                 <span class="input-label">Enter Amount</span>
@@ -277,7 +286,7 @@
         buttons.forEach(btn => btn.classList.remove('active-chip'));
     }
 
-    // AJAX Form Submit
+    // AJAX Form Submit — REAL Firebase withdrawal request
     function submitWithdraw(e) {
         e.preventDefault(); 
         
@@ -285,54 +294,68 @@
         let errorBox = document.getElementById('errorBox');
         let errorMsg = document.getElementById('errorMsg');
         let submitBtn = document.getElementById('submitBtn');
-        let destId = document.getElementById('wDestinationId').value;
         
         errorBox.style.display = 'none'; 
 
-        if(destId === "") {
-            errorMsg.innerText = "Please add a Bank or UPI first.";
-            errorBox.style.display = 'flex';
-            return false;
-        }
-
-        let originalText = submitBtn.innerText;
+        const originalText = submitBtn.innerText;
         submitBtn.innerText = "Processing...";
         submitBtn.disabled = true;
 
-        let formData = new FormData(form);
+        (async function () {
+            try {
+                const u = GW.user();
+                if (!u) { window.top.location.href = 'login.php'; return; }
 
-        fetch('', { // Sends request to the same file
-            method: 'POST',
-            body: formData
-        })
-        .then(async res => {
-            const text = await res.text();
-            try { return JSON.parse(text); } 
-            catch(err) { throw new Error("System error"); }
-        })
-        .then(data => {
-            if (data.status === 'success') {
+                const amount = Math.round(Number(document.getElementById('wCustomAmountInput').value) || 0);
+                let upi = (document.getElementById('wUpiInput') ? document.getElementById('wUpiInput').value : '').trim();
+                if (!upi) upi = u.upiId || '';
+
+                if (!(amount >= 100)) throw new Error('Minimum withdrawal ₹100 hai.');
+                if (amount > 500) throw new Error('Maximum withdrawal ₹500 hai.');
+                if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) throw new Error('Valid UPI ID daalo (jaise name@okaxis).');
+
+                const profile = await GW.fetchProfile(u.uid);
+                const total = GW.totalBalance(profile || u);
+                if (amount > total) throw new Error('Wallet balance sirf ₹' + total + ' hai.');
+
+                const id = 'pay_' + Date.now();
+                const rec = { reqId: id, uid: u.uid, username: u.gameName || 'Player', email: u.email || '', amount: amount, upi: upi, upiId: upi, status: 'pending', createdAt: new Date().toISOString() };
+                await GW.dbSet('payouts/' + id, rec);
+                await GW.dbSet('withdrawalRequests/' + u.uid + '/' + id, rec);
+                await GW.dbSet('users/' + u.uid + '/upiId', upi);
+                GW.update({ upiId: upi });
+
                 document.getElementById('successModal').classList.add('show');
                 setTimeout(() => {
                     document.getElementById('successModal').classList.remove('show');
-                    window.location.href = 'withdrawal_history.php'; // Redirect to history
+                    window.top.location.href = 'withdrawal_history.php';
                 }, 2000);
-            } else {
+            } catch (err) {
                 submitBtn.innerText = originalText;
                 submitBtn.disabled = false;
-                errorMsg.innerText = data.msg;
+                errorMsg.innerText = err.message || 'Network error. Please try again.';
                 errorBox.style.display = 'flex';
             }
-        })
-        .catch(err => {
-            submitBtn.innerText = originalText;
-            submitBtn.disabled = false;
-            errorMsg.innerText = "Network error. Please try again.";
-            errorBox.style.display = 'flex';
-        });
+        })();
 
         return false;
     }
+</script>
+
+<!-- Session + UPI prefill -->
+<script src="gw-auth.js"></script>
+<script>
+    (function () {
+        const u = GW.requireLogin();
+        if (!u) return;
+        GW.refreshBalance().then(function () {
+            const me = GW.user();
+            if (me && me.upiId) {
+                const inp = document.getElementById('wUpiInput');
+                if (inp) inp.value = me.upiId;
+            }
+        });
+    })();
 </script>
 </body>
 </html>

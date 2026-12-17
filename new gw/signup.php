@@ -298,7 +298,12 @@
                         gameName: gameName,
                         gameUID: gameUID,
                         role: 'user',
-                        walletBalance: 0
+                        walletBalance: 0,
+                        depositBalance: 0,
+                        winningBalance: 0,
+                        idToken: data.idToken,
+                        refreshToken: data.refreshToken,
+                        expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
                     }, true);
 
                     btn.innerHTML = 'Account Created!';

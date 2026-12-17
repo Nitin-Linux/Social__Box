@@ -329,11 +329,10 @@
             <div class="add-money-card">
                 <span class="input-label">Enter Amount to Add</span>
                 
-                <!-- YAHAN FORM DIRECT CREATE ORDER WALI FILE PAR JAYEGA -->
-                <form action="create_order.php" method="POST">
+                <form id="depositForm">
                     <div class="amount-input-wrapper">
                         <span class="currency-symbol">₹</span>
-                        <input type="number" name="amount" id="amount-input" class="amount-input" placeholder="0" min="100" required>
+                        <input type="number" name="amount" id="amount-input" class="amount-input" placeholder="0" min="50" required>
                     </div>
 
                     <!-- Quick Amount Chips -->
@@ -343,11 +342,37 @@
                         <div class="chip" onclick="setAmount(200, this)">+₹200</div>
                         <div class="chip" onclick="setAmount(500, this)">+₹500</div>
                     </div>
-
-                    <button type="submit" class="btn-proceed">
-                        Proceed to Pay <i class="fa-solid fa-arrow-right"></i>
-                    </button>
                 </form>
+            </div>
+
+            <!-- UPI Pay Card -->
+            <div class="add-money-card" style="margin-top:16px;">
+                <span class="input-label">Step 1 — Is UPI ID Par Pay Karo</span>
+                <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-top:10px;">
+                    <strong id="upiIdText" style="font-size:15px; color:var(--text-dark);">Loading...</strong>
+                    <button type="button" id="copyUpi" class="chip" style="margin:0;">Copy</button>
+                </div>
+                <span class="helper-text" style="display:block; margin-top:8px; font-size:12px; color:var(--text-muted);">GPay / PhonePe / Paytm se upar wali amount pay karo.</span>
+            </div>
+
+            <!-- UTR Card -->
+            <div class="add-money-card" style="margin-top:16px;">
+                <span class="input-label">Step 2 — Payment Details Bharo</span>
+                <div class="amount-input-wrapper" style="margin-top:10px;">
+                    <span class="currency-symbol"><i class="fa-solid fa-receipt"></i></span>
+                    <input type="text" id="txn-input" class="amount-input" placeholder="UTR / Transaction ID" required>
+                </div>
+                <div class="amount-input-wrapper" style="margin-top:10px;">
+                    <span class="currency-symbol"><i class="fa-solid fa-image"></i></span>
+                    <input type="file" id="shot-input" accept="image/*" style="font-size:13px; padding:10px 0; background:transparent;">
+                </div>
+                <span class="helper-text" style="display:block; margin-top:8px; font-size:12px; color:var(--text-muted);">Payment screenshot attach karna zaroori hai.</span>
+                <button type="button" id="depositBtn" class="btn-proceed" style="margin-top:14px; width:100%;">
+                    Submit Deposit Request <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+
+            <p id="depositMsg" style="font-size:13px; font-weight:600; margin-top:12px; text-align:center; display:none;"></p>
             </div>
 
             <!-- Payment Methods Banner -->
@@ -393,6 +418,92 @@
             let chips = document.querySelectorAll('.chip');
             chips.forEach(chip => chip.classList.remove('active-chip'));
         });
+    </script>
+
+    <!-- Session + real deposit flow -->
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            const u = GW.requireLogin();
+            if (!u) return;
+            GW.paintBalance(GW.totalBalance(u));
+            GW.refreshBalance();
+
+            let shotData = '';
+
+            GW.dbGet('settings').then(function (s) {
+                if (s && s.upiId) document.getElementById('upiIdText').innerText = s.upiId;
+            });
+
+            document.getElementById('copyUpi').addEventListener('click', function () {
+                const upi = document.getElementById('upiIdText').innerText;
+                if (navigator.clipboard) navigator.clipboard.writeText(upi);
+                this.innerText = 'Copied!';
+                const b = this; setTimeout(function(){ b.innerText = 'Copy'; }, 1500);
+            });
+
+            document.getElementById('shot-input').addEventListener('change', function () {
+                const f = this.files && this.files[0];
+                if (!f) { shotData = ''; return; }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    shotData = e.target.result;
+                    if (shotData.length > 900000) {
+                        shotData = '';
+                        document.getElementById('shot-input').value = '';
+                        alert('Screenshot bahut bada hai — chhota screenshot do.');
+                    }
+                };
+                reader.readAsDataURL(f);
+            });
+
+            document.getElementById('depositBtn').addEventListener('click', async function () {
+                const msg = document.getElementById('depositMsg');
+                const btn = this;
+                msg.style.display = 'none';
+
+                const amount = Math.round(Number(document.getElementById('amount-input').value) || 0);
+                const txnId = document.getElementById('txn-input').value.trim();
+
+                if (!(amount >= 50)) { msg.style.display='block'; msg.style.color='#dc2626'; msg.innerText='Minimum deposit ₹50 hai.'; return; }
+                if (txnId.length < 6) { msg.style.display='block'; msg.style.color='#dc2626'; msg.innerText='Valid UTR / Transaction ID daalo.'; return; }
+                if (!/^data:image\//.test(shotData)) { msg.style.display='block'; msg.style.color='#dc2626'; msg.innerText='Payment screenshot attach karo.'; return; }
+
+                btn.disabled = true;
+                btn.innerHTML = 'Submitting <i class="fa-solid fa-spinner fa-spin"></i>';
+
+                try {
+                    const me = GW.user();
+                    const all = (await GW.dbGet('deposits')) || {};
+                    let dupUtr = false, pending = 0;
+                    Object.values(all).forEach(function (x) {
+                        if (x && String(x.txnId || '').trim() === txnId) dupUtr = true;
+                        if (x && x.uid === me.uid && String(x.status || 'pending') === 'pending') pending++;
+                    });
+                    if (dupUtr) throw new Error('Ye UTR pehle use ho chuka hai.');
+                    if (pending >= 3) throw new Error('Tumhare 3 requests already pending hain. Wait karo.');
+
+                    const id = 'dep_' + Date.now();
+                    const rec = { uid: me.uid, username: me.gameName || 'Player', email: me.email || '', amount: amount, coins: amount, txnId: txnId, screenshot: shotData, status: 'pending', createdAt: new Date().toISOString(), bonus: 0 };
+                    await GW.dbSet('deposits/' + id, rec);
+                    await GW.dbSet('depositHistory/' + me.uid + '/' + id, rec);
+
+                    msg.style.display = 'block';
+                    msg.style.color = '#16a34a';
+                    msg.innerText = 'Request bhej di gayi! Admin approve karega, balance uske baad add hoga.';
+                    btn.innerHTML = 'Request Sent ✓';
+                    document.getElementById('txn-input').value = '';
+                    document.getElementById('shot-input').value = '';
+                    shotData = '';
+                } catch (err) {
+                    msg.style.display = 'block';
+                    msg.style.color = '#dc2626';
+                    msg.innerText = err.message || 'Kuch galat ho gaya.';
+                    btn.disabled = false;
+                    btn.innerHTML = 'Submit Deposit Request <i class="fa-solid fa-paper-plane"></i>';
+                }
+            });
+        })();
     </script>
 </body>
 </html>
