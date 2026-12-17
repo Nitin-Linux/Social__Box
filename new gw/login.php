@@ -246,20 +246,29 @@
                     if (!res.ok) { showError(GW.authError(data)); return; }
 
                     const profile = await GW.fetchProfile(data.localId);
-                    if (!profile || !profile.gameName) {
+                    if (!profile || !(profile.gameName || profile.ign)) {
                         showError('Login hua, lekin player profile missing hai. Admin se contact karo.');
                         return;
                     }
+                    const gameName = profile.gameName || profile.ign || 'Player';
+                    const gameUID = profile.gameUID || (typeof profile.uid === 'string' ? profile.uid : '') || '';
+                    const depBal = typeof profile.depositBalance === 'number' ? profile.depositBalance
+                        : (typeof profile.balance === 'number' ? profile.balance
+                        : (profile.wallet && typeof profile.wallet.deposit === 'number' ? profile.wallet.deposit
+                        : (typeof profile.coins === 'number' ? profile.coins : 0)));
+                    const winBal = (profile.wallet && typeof profile.wallet.winning === 'number') ? profile.wallet.winning
+                        : (typeof profile.winningBalance === 'number' ? profile.winningBalance
+                        : (typeof profile.winningAmount === 'number' ? profile.winningAmount : 0));
 
                     GW.save({
                         uid: data.localId,
                         email: email,
-                        gameName: profile.gameName,
-                        gameUID: profile.gameUID,
+                        gameName: gameName,
+                        gameUID: gameUID,
                         role: profile.role || 'user',
-                        walletBalance: typeof profile.walletBalance === 'number' ? profile.walletBalance : 0,
-                        depositBalance: typeof profile.depositBalance === 'number' ? profile.depositBalance : 0,
-                        winningBalance: (profile.wallet && typeof profile.wallet.winning === 'number') ? profile.wallet.winning : 0,
+                        walletBalance: typeof profile.walletBalance === 'number' ? profile.walletBalance : (depBal + winBal),
+                        depositBalance: depBal,
+                        winningBalance: winBal,
                         idToken: data.idToken,
                         refreshToken: data.refreshToken,
                         expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
@@ -268,7 +277,7 @@
                     if (remember) localStorage.setItem(GW.REMEMBER_KEY, email);
                     else localStorage.removeItem(GW.REMEMBER_KEY);
 
-                    btn.innerHTML = 'Welcome, ' + (profile.gameName || 'Player') + '!';
+                    btn.innerHTML = 'Welcome, ' + gameName + '!';
                     setTimeout(function () { window.location.href = 'ran.php'; }, 600);
                 } catch (err) {
                     showError(GW.authError({ message: 'NETWORK_REQUEST_FAILED' }));

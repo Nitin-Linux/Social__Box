@@ -42,11 +42,12 @@ const GW = {
         return fresh;
     },
 
-    // Balance fields old version use karta hai: depositBalance / wallet.deposit / coins
+    // Balance fields old versions use karte hain: depositBalance / wallet.deposit / coins / balance
     depositBalance(u) {
         if (!u) return 0;
         if (typeof u.depositBalance === "number") return u.depositBalance;
         if (u.wallet && typeof u.wallet.deposit === "number") return u.wallet.deposit;
+        if (typeof u.balance === "number") return u.balance;
         if (typeof u.coins === "number") return u.coins;
         return 0;
     },
@@ -55,6 +56,7 @@ const GW = {
         if (!u) return 0;
         if (u.wallet && typeof u.wallet.winning === "number") return u.wallet.winning;
         if (typeof u.winningBalance === "number") return u.winningBalance;
+        if (typeof u.winningAmount === "number") return u.winningAmount;
         if (typeof u.winnings === "number") return u.winnings;
         return 0;
     },
@@ -117,10 +119,11 @@ const GW = {
         const p = await GW.fetchProfile(u.uid);
         if (!p) return;
         GW.update({
-            gameName: p.gameName || u.gameName,
-            gameUID: p.gameUID || u.gameUID,
-            depositBalance: typeof p.depositBalance === "number" ? p.depositBalance : GW.depositBalance(p),
-            winningBalance: GW.winningBalance(p),
+            gameName: p.gameName || p.ign || u.gameName,
+            gameUID: p.gameUID || (typeof p.uid === "string" ? p.uid : "") || u.gameUID,
+            depositBalance: typeof p.depositBalance === "number" ? p.depositBalance
+                : (typeof p.balance === "number" ? p.balance : GW.depositBalance(p)),
+            winningBalance: GW.winningBalance(p) || (typeof p.winningAmount === "number" ? p.winningAmount : 0),
             walletBalance: typeof p.walletBalance === "number" ? p.walletBalance : GW.totalBalance(p)
         });
         GW.paintBalance(GW.totalBalance(GW.user()));
