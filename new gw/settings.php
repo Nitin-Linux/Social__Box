@@ -1,1 +1,0 @@
-<script>window.top.location.href = 'login.php';</script>
