@@ -186,7 +186,7 @@
 
     <script>
         let currentTourId = 0, currentFee = 0;
-        const userBalance = 0.00;
+        let userBalance = 0.00;
 
         // Level is just for display now. It will not block the user.
         function openJoinModal(id, title, fee, prize, minLvl, maxLvl) {
@@ -331,5 +331,20 @@
 
         loadMatches();
     </script>
+
+    <!-- Session + live wallet balance -->
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            const u = GW.requireLogin();
+            if (!u) return;
+            GW.paintBalance(u.walletBalance);
+            GW.refreshBalance().then(function () {
+                const u2 = GW.user();
+                if (u2) { userBalance = u2.walletBalance || 0; }
+            });
+        })();
+    </script>
+
 </body>
 </html>

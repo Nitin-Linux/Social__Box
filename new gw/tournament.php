@@ -133,7 +133,7 @@
     <header class="app-header">
         <div class="user-info">
             <h2>Gw esports</h2>
-            <p>Welcome back, Hunter!</p>
+            <p data-gw-greeting>Welcome back, Player!</p>
         </div>
         <div class="profile-icon">
             <img src="icon.png" alt="Profile" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
@@ -145,7 +145,7 @@
         <div class="card wallet-card">
             <div class="wallet-balance">
                 <h3>Total Balance</h3>
-                <h1>₹ 0.00</h1>
+                <h1 data-gw-balance>₹ 0.00</h1>
             </div>
             
             <a href="deposit.php" target="_top" class="add-money-btn">
@@ -214,6 +214,18 @@
             }
         }
         loadCategories();
+    </script>
+
+    <!-- Session + live wallet -->
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            const u = GW.requireLogin();
+            if (!u) return;
+            GW.paintGreeting(u.gameName);
+            GW.paintBalance(u.walletBalance);
+            GW.refreshBalance();
+        })();
     </script>
 
 </body>

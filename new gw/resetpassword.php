@@ -84,18 +84,63 @@
 
                         
             
-            <form action="" method="POST">
+            <form action="" method="POST" id="resetForm">
                 <div class="input-wrapper">
                     <i class="fa-regular fa-envelope"></i>
-                    <input type="email" name="email" placeholder="Enter Email Address" required>
+                    <input type="email" name="email" id="reset-email" placeholder="Enter Email Address" required>
                 </div>
-                <button type="submit" class="btn-submit">Send Reset Link</button>
+                <button type="submit" class="btn-submit" id="resetBtn">Send Reset Link</button>
             </form>
+
+            <p id="resetMsg" style="font-size:13px; font-weight:600; margin-top:12px; text-align:center; display:none;"></p>
 
             <div class="footer-link">
                 Remembered your password? <a href="login.php">Login</a>
             </div>
         </div>
     </div>
+
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('resetForm');
+            const msg = document.getElementById('resetMsg');
+            const btn = document.getElementById('resetBtn');
+            const original = btn.innerHTML;
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                msg.style.display = 'none';
+                btn.disabled = true;
+                btn.innerHTML = 'Sending <i class="fa-solid fa-spinner fa-spin"></i>';
+
+                try {
+                    const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + GW_FB.apiKey, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: form.email.value.trim() })
+                    });
+                    const data = await res.json();
+                    msg.style.display = 'block';
+                    if (res.ok) {
+                        msg.style.color = '#16a34a';
+                        msg.innerText = 'Reset link bhej diya gaya hai! Email inbox (aur spam) check karo.';
+                        btn.innerHTML = 'Sent ✓';
+                        return;
+                    }
+                    msg.style.color = '#dc2626';
+                    msg.innerText = GW.authError(data);
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                } catch (err) {
+                    msg.style.display = 'block';
+                    msg.style.color = '#dc2626';
+                    msg.innerText = GW.authError({ message: 'NETWORK_REQUEST_FAILED' });
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

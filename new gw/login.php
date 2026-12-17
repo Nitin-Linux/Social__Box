@@ -136,13 +136,13 @@
 
             <!-- Error Message Show -->
             
-            <form action="login.php" method="POST">
+            <form action="login.php" method="POST" id="loginForm">
                 
                 <!-- Email -->
                 <div class="input-group">
                     <div class="input-wrapper">
                         <i class="fa-regular fa-envelope"></i>
-                        <input type="email" name="email" placeholder="Email Address" required autocomplete="email" value="">
+                        <input type="email" name="email" id="login-email" placeholder="Email Address" required autocomplete="email" value="">
                     </div>
                 </div>
 
@@ -168,11 +168,13 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn-submit">
+                <button type="submit" class="btn-submit" id="loginBtn">
                     Login <i class="fa-solid fa-right-to-bracket"></i>
                 </button>
 
             </form>
+
+            <p id="loginError" style="color:#dc2626; font-size:13px; font-weight:600; margin-top:12px; text-align:center; display:none;"></p>
 
             <!-- Registration Link (Redirects to signup.php) -->
             <div class="footer-link">
@@ -199,6 +201,75 @@
                 toggleIcon.classList.add('fa-eye-slash');
             }
         }
+    </script>
+
+    <!-- Real Firebase Login -->
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            const remembered = localStorage.getItem(GW.REMEMBER_KEY);
+            if (remembered) {
+                document.getElementById('login-email').value = remembered;
+                document.getElementById('remember_me').checked = true;
+            }
+            if (GW.user()) { window.location.href = 'ran.php'; return; }
+
+            const form = document.getElementById('loginForm');
+            const errBox = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            const original = btn.innerHTML;
+
+            function showError(msg) {
+                errBox.innerText = msg;
+                errBox.style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                errBox.style.display = 'none';
+                btn.disabled = true;
+                btn.innerHTML = 'Logging in <i class="fa-solid fa-spinner fa-spin"></i>';
+
+                const email = form.email.value.trim();
+                const password = form.password.value;
+                const remember = document.getElementById('remember_me').checked;
+
+                try {
+                    const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + GW_FB.apiKey, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) { showError(GW.authError(data)); return; }
+
+                    const profile = await GW.fetchProfile(data.localId);
+                    if (!profile || !profile.gameName) {
+                        showError('Login hua, lekin player profile missing hai. Admin se contact karo.');
+                        return;
+                    }
+
+                    GW.save({
+                        uid: data.localId,
+                        email: email,
+                        gameName: profile.gameName,
+                        gameUID: profile.gameUID,
+                        role: profile.role || 'user',
+                        walletBalance: typeof profile.walletBalance === 'number' ? profile.walletBalance : 0
+                    }, remember);
+
+                    if (remember) localStorage.setItem(GW.REMEMBER_KEY, email);
+                    else localStorage.removeItem(GW.REMEMBER_KEY);
+
+                    btn.innerHTML = 'Welcome, ' + (profile.gameName || 'Player') + '!';
+                    setTimeout(function () { window.location.href = 'ran.php'; }, 600);
+                } catch (err) {
+                    showError(GW.authError({ message: 'NETWORK_REQUEST_FAILED' }));
+                }
+            });
+        })();
     </script>
 </body>
 </html>

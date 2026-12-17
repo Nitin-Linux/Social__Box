@@ -141,13 +141,13 @@
 
             <!-- Error Message Box -->
             
-            <form action="signup.php" method="POST">
+            <form action="signup.php" method="POST" id="signupForm">
                 
                 <!-- Full Name (Username) -->
                 <div class="input-group">
                     <div class="input-wrapper">
                         <i class="fa-regular fa-user"></i>
-                        <input type="text" name="username" placeholder="Full Name" required autocomplete="name" value="">
+                        <input type="text" name="username" id="su-username" placeholder="Full Name" required autocomplete="name" value="">
                     </div>
                 </div>
 
@@ -187,11 +187,13 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn-submit">
+                <button type="submit" class="btn-submit" id="signupBtn">
                     Create Account <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
             </form>
+
+            <p id="signupError" style="color:#dc2626; font-size:13px; font-weight:600; margin-top:12px; text-align:center; display:none;"></p>
 
             <!-- Bottom Link for Login -->
             <div class="footer-link">
@@ -218,6 +220,94 @@
                 toggleIcon.classList.add('fa-eye-slash');
             }
         }
+    </script>
+
+    <!-- Real Firebase Signup -->
+    <script src="gw-auth.js"></script>
+    <script>
+        (function () {
+            if (GW.user()) { window.location.href = 'ran.php'; return; }
+
+            const form = document.getElementById('signupForm');
+            const errBox = document.getElementById('signupError');
+            const btn = document.getElementById('signupBtn');
+            const original = btn.innerHTML;
+
+            function showError(msg) {
+                errBox.innerText = msg;
+                errBox.style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = original;
+            }
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                errBox.style.display = 'none';
+
+                const gameName = form.username.value.trim();
+                const email = form.email.value.trim();
+                const gameUID = form.game_uid.value.trim();
+                const password = form.password.value;
+
+                if (gameName.length < 3) { showError('Naam kam se kam 3 letters ka hona chahiye.'); return; }
+                if (gameUID.length < 6) { showError('Valid Game UID enter karo (min 6 digits).'); return; }
+                if (password.length < 6) { showError('Password kam se kam 6 characters ka rakho.'); return; }
+
+                btn.disabled = true;
+                btn.innerHTML = 'Creating <i class="fa-solid fa-spinner fa-spin"></i>';
+
+                try {
+                    // Duplicate Game UID check (same as old version)
+                    const usersRes = await fetch(GW_FB.dbUrl + '/users.json');
+                    const users = usersRes.ok ? await usersRes.json() : null;
+                    if (users) {
+                        const uidDigits = String(gameUID);
+                        const taken = Object.values(users).some(p => p && p.gameUID && (String(p.gameUID) === uidDigits));
+                        if (taken) { showError('Ye Game UID pehle se registered hai. Dusra UID use karo.'); return; }
+                    }
+
+                    const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + GW_FB.apiKey, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) { showError(GW.authError(data)); return; }
+
+                    const uid = data.localId;
+                    const profile = {
+                        uid: uid,
+                        gameName: gameName,
+                        gameUID: gameUID,
+                        email: email,
+                        role: 'user',
+                        coins: 0,
+                        walletBalance: 0,
+                        createdAt: Date.now()
+                    };
+                    const wRes = await fetch(GW_FB.dbUrl + '/users/' + encodeURIComponent(uid) + '.json?auth=' + encodeURIComponent(data.idToken), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(profile)
+                    });
+                    if (!wRes.ok) { showError('Account ban gaya lekin profile save nahi hui. Login try karo ya admin se contact karo.'); return; }
+
+                    GW.save({
+                        uid: uid,
+                        email: email,
+                        gameName: gameName,
+                        gameUID: gameUID,
+                        role: 'user',
+                        walletBalance: 0
+                    }, true);
+
+                    btn.innerHTML = 'Account Created!';
+                    setTimeout(function () { window.location.href = 'ran.php'; }, 700);
+                } catch (err) {
+                    showError(GW.authError({ message: 'NETWORK_REQUEST_FAILED' }));
+                }
+            });
+        })();
     </script>
 </body>
 </html>
