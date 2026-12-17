@@ -347,12 +347,30 @@
 
             <!-- UPI Pay Card -->
             <div class="add-money-card" style="margin-top:16px;">
-                <span class="input-label">Step 1 — Is UPI ID Par Pay Karo</span>
+                <span class="input-label">Step 1 — QR Scan Karo Ya UPI ID Par Bhejo</span>
+
+                <!-- QR Picker -->
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <button type="button" id="qrPick1" class="chip active-chip" style="margin:0; flex:1;">QR 1</button>
+                    <button type="button" id="qrPick2" class="chip" style="margin:0; flex:1;">QR 2</button>
+                </div>
+
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; justify-content:center; margin-top:10px;">
+                    <img id="qrImg" src="phonepay1.png" alt="Payment QR" style="width:190px; height:190px; object-fit:contain;" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='flex';">
+                    <div id="qrFallback" style="display:none; width:190px; height:190px; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-size:12px; color:var(--text-muted); gap:6px;">
+                        <i class="fa-solid fa-qrcode" style="font-size:30px;"></i>
+                        QR image nahi mili — UPI ID par pay karo
+                    </div>
+                </div>
+
                 <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-top:10px;">
-                    <strong id="upiIdText" style="font-size:15px; color:var(--text-dark);">Loading...</strong>
+                    <div style="min-width:0;">
+                        <div style="font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted);">Admin UPI ID</div>
+                        <strong id="upiIdText" style="font-size:15px; color:var(--text-dark); word-break:break-all;">Loading...</strong>
+                    </div>
                     <button type="button" id="copyUpi" class="chip" style="margin:0;">Copy</button>
                 </div>
-                <span class="helper-text" style="display:block; margin-top:8px; font-size:12px; color:var(--text-muted);">GPay / PhonePe / Paytm se upar wali amount pay karo.</span>
+                <span class="helper-text" style="display:block; margin-top:8px; font-size:12px; color:var(--text-muted);">PhonePe / GPay / Paytm se exact amount bhejo.</span>
             </div>
 
             <!-- UTR Card -->
@@ -389,7 +407,8 @@
             <div class="guidelines-box">
                 <h4><i class="fa-solid fa-circle-info"></i> Important Guidelines</h4>
                 <ul>
-                    <li>Minimum deposit amount is <b>₹100</b>.</li>
+                    <li>Minimum deposit amount is <b>₹50</b>.</li>
+                    <li>QR scan karo ya UPI ID par exact amount bhejo, phir UTR + screenshot ke saath submit karo.</li>
                     <li>Do not refresh or press the back button while the payment is processing.</li>
                     <li>If the amount is deducted but not added to the wallet, please contact support with the screenshot.</li>
                 </ul>
@@ -430,9 +449,42 @@
             GW.refreshBalance();
 
             let shotData = '';
+            let gwSettings = {};
+            let qrPick = '1';
+
+            function refreshUpi() {
+                const pk = qrPick;
+                const upi = (pk === '2' ? (gwSettings.upiId2 || gwSettings.upiId) : (gwSettings.upiId || gwSettings.upiId2)) || '';
+                document.getElementById('upiIdText').innerText = upi || 'UPI ID set nahi hai — QR scan karo';
+                document.getElementById('copyUpi').style.display = upi ? '' : 'none';
+            }
 
             GW.dbGet('settings').then(function (s) {
-                if (s && s.upiId) document.getElementById('upiIdText').innerText = s.upiId;
+                gwSettings = s || {};
+                if (Number(gwSettings.qrToggle) === 0) {
+                    document.getElementById('qrImg').style.display = 'none';
+                }
+                refreshUpi();
+            });
+
+            document.getElementById('qrPick1').addEventListener('click', function () {
+                qrPick = '1';
+                this.classList.add('active-chip');
+                document.getElementById('qrPick2').classList.remove('active-chip');
+                const img = document.getElementById('qrImg');
+                img.style.display = ''; document.getElementById('qrFallback').style.display = 'none';
+                img.src = 'phonepay1.png';
+                refreshUpi();
+            });
+
+            document.getElementById('qrPick2').addEventListener('click', function () {
+                qrPick = '2';
+                this.classList.add('active-chip');
+                document.getElementById('qrPick1').classList.remove('active-chip');
+                const img = document.getElementById('qrImg');
+                img.style.display = ''; document.getElementById('qrFallback').style.display = 'none';
+                img.src = 'phonepay2.png';
+                refreshUpi();
             });
 
             document.getElementById('copyUpi').addEventListener('click', function () {
