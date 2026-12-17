@@ -158,7 +158,12 @@
         
         <!-- Total 8 Grid Items + 1 Full Width = Perfect Balance! -->
         <div class="tour-grid">
-            
+
+            <a href="match_list.php?category=br_full_map" target="_top" class="tour-card bg-big" style="grid-column: 1 / -1; padding: 0; overflow: hidden; height: auto; display: block;">
+                <img src="br-full-map-poster.jpg" alt="Br Full Map" style="width:100%; display:block;">
+                <span style="display:block; padding:10px; font-size:13px; font-weight:700;">Br Full Map <i class="fa-solid fa-circle" style="font-size:6px; color:#22c55e; vertical-align:middle;"></i></span>
+            </a>
+
             <a href="match_list.php?category=free" target="_top" class="tour-card bg-free">
                 <i class="fa-solid fa-gift"></i>
                 <span>Free Match</span>

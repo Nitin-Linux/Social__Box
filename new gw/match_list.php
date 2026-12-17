@@ -146,21 +146,61 @@
         <header class="app-top-header">
             <div class="header-title">
                 <a href="ran.php" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
-                1 v 1 Classic            </div>
+                Br Full Map            </div>
             <div class="wallet-badge">
                 <i class="fa-solid fa-wallet"></i> ₹<span id="headerBalance">0.00</span>
             </div>
         </header>
 
         <div class="content-area">
-            
-                            <!-- Beautiful Empty State -->
-                <div class="empty-state">
-                    <i class="fa-solid fa-gamepad"></i>
-                    <h4>No Matches Available</h4>
-                    <p>Matches for <b>1 v 1 Classic</b> will be added soon by the admin. Check back later!</p>
+
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="match-title">
+                            <h3>Free fire Br full map tournament #1</h3>
+                            <p><i class="fa-solid fa-map"></i> Bermuda Map &bull; No Emulator</p>
+                        </div>
+                        <div class="match-time"><i class="fa-regular fa-clock"></i> 18:00 &bull; 18 Nov 2026</div>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <span>Prize Pool</span>
+                            <strong class="prize">&#8377;600</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Per Kill</span>
+                            <strong>&#8377;80</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Entry Fee</span>
+                            <strong class="fee">&#8377;50</strong>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrapper">
+                        <div class="progress-text"><span>Slots Filled</span><span>1 / 48</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 2%;"></div></div>
+                    </div>
+
+                    <img src="br-tournament.jpg" alt="Br Full Map Tournament" style="width:100%; border-radius:12px; margin-bottom:15px;">
+
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-bottom:15px;">
+                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px;">
+                            <span style="color:var(--text-muted);">Room ID</span>
+                            <strong style="color:var(--text-dark);">5576845776</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+                            <span style="color:var(--text-muted);">Room Password</span>
+                            <strong style="color:var(--text-dark);">00</strong>
+                        </div>
+                    </div>
+
+                    <button class="btn-join btn-joined" disabled>
+                        <i class="fa-solid fa-circle-check"></i> Completed &bull; Prize Distributed
+                    </button>
                 </div>
-            
+
         </div>
     </div>
 

@@ -27,3 +27,15 @@ gwesports.com ka full front-end copy — public + login ke baad wale pages, live
 - Ye **static front-end copy** hai. Server-side PHP logic (login check, DB, sessions, wallet balance, payment gateway, match data) live site ke andar hai — wo copy nahi ho sakta.
 - Logged-in pages me jo data dikhta hai (naam, balance, history) wo **snapshot** hai — static copy me wo hi dikhega, live data nahi.
 - Forms kisi backend ko POST nahi karte; working site ke liye backend alag se banana hoga.
+
+## Tournament Data (Admin Panel se synced)
+
+Firebase admin panel ke real data ke according update kiya gaya hai:
+
+- **Category:** Br Full Map (poster: `br-full-map-poster.jpg`)
+- **Tournament:** Free fire Br full map tournament #1 — Bermuda map, no emulator
+  - Entry ₹50 • Prize Pool ₹600 • Per Kill ₹80 • 48 slots (1 filled) • 3 winners
+  - 18 Nov 2026, 18:00 • Room ID 5576845776 / Pass 00 • Status: Completed, prize distributed
+  - Poster: `br-tournament.jpg`
+- `tournament.php` me featured Br Full Map card, `match_list.php` me real tournament card + join modal
+- Payment setting: UPI `gwsarkarr@ybl`, QR toggle ON
