@@ -1,1 +1,398 @@
-<script>window.top.location.href = 'login.php';</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- header.php -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<!-- Global Title, Description & Favicon (Sare pages par yahi rahega) -->
+<title>Gw esports | Play •And• Win</title>
+<meta name="description" content="Gw esports - Play, Connect and Win Free Fire Tournaments">
+<link rel="icon" href="icon.png" type="image/png">
+
+<!-- Google Fonts & FontAwesome -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* GLOBAL CSS: Website ka size yahan se manage hoga */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background-color: #e2e8f0; 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        min-height: 100dvh; 
+    }
+
+    /* Yahan se puri website ki chaudai (width) set ho rahi hai */
+    .mobile-container {
+        width: 100%;
+        max-width: 414px; /* Mobile size width */
+        background-color: #ffffff;
+        height: 100vh;
+        height: 100dvh;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        overflow-x: hidden;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+</style>    <style>
+        :root {
+            --primary-blue: #1a6bf0; 
+            --dark-blue: #0b45b3;
+            --bg-color: #f4f6f9;
+            --white: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        /* --- Premium Top Header --- */
+        .app-top-header {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue) 100%);
+            padding: 25px 20px 70px 20px; /* Niche zyada jagah taki card float kar sake */
+            color: var(--white);
+            position: relative;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(26,107,240,0.2);
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--white);
+            font-size: 20px;
+            text-decoration: none;
+            padding: 5px;
+        }
+
+        .app-top-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Content Area --- */
+        .content-area {
+            padding: 0 20px 30px;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        /* --- Floating Balance Card --- */
+        .floating-balance {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-top: -45px; /* Magic! Isse ye header ke upar tairta hua dikhega */
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .bal-left span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .bal-left h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-top: 2px;
+        }
+
+        .bal-right i {
+            font-size: 35px;
+            color: rgba(26, 107, 240, 0.15);
+        }
+
+        /* --- Amount Input Card --- */
+        .add-money-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            display: block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .amount-input-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .currency-symbol {
+            font-size: 35px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-right: 5px;
+        }
+
+        .amount-input {
+            border: none;
+            outline: none;
+            font-size: 45px;
+            font-weight: 800;
+            color: var(--text-dark);
+            width: 160px;
+            background: transparent;
+            text-align: left;
+        }
+        
+        .amount-input::placeholder { color: #cbd5e1; }
+
+        /* Quick Chips */
+        .quick-chips {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .chip {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:active { transform: scale(0.95); }
+        .chip.active-chip {
+            background: rgba(26, 107, 240, 0.1);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .btn-proceed {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(26,107,240,0.25);
+            transition: transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-proceed:active { transform: scale(0.98); box-shadow: 0 3px 8px rgba(26,107,240,0.2); }
+
+        /* --- Fill the Empty Space Visually --- */
+        
+        /* 1. Payment Methods Banner */
+        .payment-methods {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .payment-methods p {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .methods-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .method-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: #f8fafc;
+            color: var(--text-dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 2. Instructions Box */
+        .guidelines-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px dashed rgba(245, 158, 11, 0.4);
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .guidelines-box h4 {
+            font-size: 12px;
+            color: #d97706;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .guidelines-box ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .guidelines-box li {
+            font-size: 11px;
+            color: #92400e;
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        /* Messages */
+        .msg-box { padding: 12px; border-radius: 10px; font-size: 12px; text-align: center; margin-bottom: 20px; font-weight: 600; }
+        .error-msg { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        
+        <!-- Premium Gradient Header -->
+        <div class="app-top-header">
+            <a href="ran.php" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>Add Money</h2>
+        </div>
+
+        <div class="content-area">
+            
+            <!-- Floating Balance Card -->
+            <div class="floating-balance">
+                <div class="bal-left">
+                    <span>Available Balance</span>
+                    <h1>₹0.00</h1>
+                </div>
+                <div class="bal-right">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            
+            <!-- Add Money Input Card -->
+            <div class="add-money-card">
+                <span class="input-label">Enter Amount to Add</span>
+                
+                <!-- YAHAN FORM DIRECT CREATE ORDER WALI FILE PAR JAYEGA -->
+                <form action="create_order.php" method="POST">
+                    <div class="amount-input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" name="amount" id="amount-input" class="amount-input" placeholder="0" min="100" required>
+                    </div>
+
+                    <!-- Quick Amount Chips -->
+                    <div class="quick-chips">
+                        <div class="chip" onclick="setAmount(50, this)">+₹50</div>
+                        <div class="chip" onclick="setAmount(100, this)">+₹100</div>
+                        <div class="chip" onclick="setAmount(200, this)">+₹200</div>
+                        <div class="chip" onclick="setAmount(500, this)">+₹500</div>
+                    </div>
+
+                    <button type="submit" class="btn-proceed">
+                        Proceed to Pay <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Payment Methods Banner -->
+            <div class="payment-methods">
+                <p>100% Safe & Secure Payments</p>
+                <div class="methods-icons">
+                    <div class="method-badge"><i class="fa-solid fa-qrcode" style="color:#1a6bf0;"></i> UPI</div>
+                    <div class="method-badge"><i class="fa-solid fa-building-columns" style="color:#10b981;"></i> Bank</div>
+                    <div class="method-badge"><i class="fa-solid fa-credit-card" style="color:#f59e0b;"></i> Cards</div>
+                </div>
+            </div>
+
+            <!-- Important Guidelines -->
+            <div class="guidelines-box">
+                <h4><i class="fa-solid fa-circle-info"></i> Important Guidelines</h4>
+                <ul>
+                    <li>Minimum deposit amount is <b>₹100</b>.</li>
+                    <li>Do not refresh or press the back button while the payment is processing.</li>
+                    <li>If the amount is deducted but not added to the wallet, please contact support with the screenshot.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        function setAmount(val, element) {
+            // Set value in the input box
+            const inputField = document.getElementById('amount-input');
+            inputField.value = val;
+            
+            // Remove active class from all chips
+            let chips = document.querySelectorAll('.chip');
+            chips.forEach(chip => chip.classList.remove('active-chip'));
+            
+            // Add active class to clicked chip
+            element.classList.add('active-chip');
+        }
+
+        // Typing par active chip hata do
+        document.getElementById('amount-input').addEventListener('input', function() {
+            let chips = document.querySelectorAll('.chip');
+            chips.forEach(chip => chip.classList.remove('active-chip'));
+        });
+    </script>
+</body>
+</html>
