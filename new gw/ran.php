@@ -66,7 +66,7 @@
             left: 0;
             width: 100%;
             /* 75px niche wale bar ki height hai, iframe ko 75px upar tak hi rakha hai */
-            height: calc(100% - 75px); 
+            height: calc(100% - 75px - env(safe-area-inset-bottom, 0px)); 
             border: none;
             background-color: #f4f6f9;
             display: block;
@@ -118,8 +118,21 @@
         }
 
         /* Active State */
+        .nav-item {
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.3s ease;
+        }
+        .nav-item:active { transform: scale(0.88); }
+
         .nav-item.active {
             color: var(--primary-blue, #1664fb);
+            animation: navPop 0.3s ease;
+        }
+
+        @keyframes navPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
         }
 
         .nav-item.active i {

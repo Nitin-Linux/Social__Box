@@ -101,8 +101,16 @@
         
         /* Buttons */
         .btn-join { width: 100%; background: var(--primary-blue); color: var(--white); border: none; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(26,107,240,0.2); }
-        .btn-join:active { transform: scale(0.97); }
+        .btn-join:active { transform: scale(0.96); }
+        .btn-join:hover { box-shadow: 0 6px 16px rgba(26,107,240,0.35); transform: translateY(-1px); }
         .btn-joined { background: #e0f2fe; color: var(--primary-blue); box-shadow: none; pointer-events: none; border: 1px solid #bae6fd;}
+
+        /* --- Interactive polish --- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .match-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
 
         /* --- POPUP MODAL (Join Confirmation) --- */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(3px); }
@@ -309,6 +317,7 @@
 
                 box.innerHTML = "";
                 const me = GW.user();
+                let cardIndex = 0;
                 for (const t of list) {
                     const joined = Number(t.joinedCount || 0);
                     const slots = Number(t.totalSlots || 0) || 1;
@@ -319,6 +328,8 @@
 
                     const card = document.createElement("div");
                     card.className = "match-card";
+                    card.style.animation = "fadeUp 0.5s ease " + (cardIndex * 0.1) + "s both";
+                    cardIndex++;
                     card.innerHTML =
                         '<div class="match-header">' +
                             '<div class="match-title">' +
@@ -354,6 +365,14 @@
                         btn.addEventListener("click", () => openJoinModal(t.id, t.name, Number(t.entryFee) || 0, t.prizePool != null ? t.prizePool : 0, 1, 80));
                     }
                     box.appendChild(card);
+
+                    // Animate progress bar fill
+                    const fill = card.querySelector(".progress-fill");
+                    if (fill) {
+                        const target = pct;
+                        fill.style.width = "0%";
+                        setTimeout(function () { fill.style.width = target + "%"; }, 350 + (cardIndex - 1) * 100);
+                    }
                 }
             } catch (e) {
                 box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><h4>Load Nahi Hua</h4><p>Internet check karke page reload karo.</p></div>';

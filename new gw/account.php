@@ -187,8 +187,12 @@
             text-decoration: none;
             color: var(--text-dark);
             border-bottom: 1px solid #f1f5f9;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.15s ease;
         }
+        .menu-item:active { transform: scale(0.98); background: #f8fafc; }
+        .menu-item:hover { background: #f8fafc; }
+        .menu-item .menu-arrow { transition: transform 0.2s ease; }
+        .menu-item:hover .menu-arrow { transform: translateX(4px); }
 
         .menu-item:last-child {
             border-bottom: none;

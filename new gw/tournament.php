@@ -92,11 +92,31 @@
         .tour-card {
             border-radius: 14px; padding: 22px 10px; text-align: center; text-decoration: none;
             color: var(--white); display: flex; flex-direction: column; align-items: center;
-            gap: 10px; position: relative; overflow: hidden; transition: transform 0.2s;
+            gap: 10px; position: relative; overflow: hidden; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
         }
-        .tour-card:active { transform: scale(0.97); }
-        .tour-card i { font-size: 32px; }
+        .tour-card:active { transform: scale(0.95); }
+        .tour-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,0.18); }
+        .tour-card i { font-size: 32px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2)); }
         .tour-card span { font-size: 14px; font-weight: 700; }
+
+        /* --- Interactive polish --- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes livePulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(1.35); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .fade-item { animation: fadeUp 0.5s ease both; }
+        .tour-grid .fade-item:nth-child(1) { animation-delay: 0.05s; }
+        .tour-grid .fade-item:nth-child(2) { animation-delay: 0.12s; }
+        .tour-grid .fade-item:nth-child(3) { animation-delay: 0.19s; }
+        .tour-grid .fade-item:nth-child(n+4) { animation-delay: 0.26s; }
+        .live-dot { animation: livePulse 1.4s ease-in-out infinite; display: inline-block; }
+        .card { animation: fadeUp 0.45s ease both; }
+        .section-title { animation: fadeUp 0.45s ease 0.08s both; }
 
         /* Free Fire Theme Colors */
         .bg-free { background: linear-gradient(135deg, #10b981, #059669); } 
@@ -200,13 +220,13 @@
                     const a = document.createElement("a");
                     a.href = "match_list.php?category=" + encodeURIComponent(c.id);
                     a.target = "_top";
-                    a.className = "tour-card bg-big";
+                    a.className = "tour-card bg-big fade-item";
                     a.style.cssText = "grid-column: 1 / -1; padding: 0; overflow: hidden; height: auto; display: block;";
                     a.innerHTML = (c.poster
-                        ? '<img src="' + c.poster + '" alt="' + c.name + '" style="width:100%; display:block;">'
+                        ? '<img src="' + c.poster + '" alt="' + c.name + '" style="width:100%; aspect-ratio: 16/9; object-fit: cover; display:block;">'
                         : '<i class="fa-solid fa-trophy" style="font-size:26px; padding:18px 0 4px;"></i>')
                         + '<span style="display:block; padding:10px; font-size:13px; font-weight:700;">' + c.name
-                        + ' <i class="fa-solid fa-circle" style="font-size:6px; color:#22c55e; vertical-align:middle;"></i></span>';
+                        + ' <i class="fa-solid fa-circle live-dot" style="font-size:6px; color:#22c55e; vertical-align:middle;"></i></span>';
                     grid.appendChild(a);
                 }
             } catch (e) {
@@ -223,8 +243,24 @@
             const u = GW.requireLogin();
             if (!u) return;
             GW.paintGreeting(u.gameName);
-            GW.paintBalance(u.walletBalance);
-            GW.refreshBalance();
+
+            // Balance count-up animation
+            function countUp(el, target) {
+                const dur = 800, start = performance.now(), from = 0;
+                function step(now) {
+                    const p = Math.min(1, (now - start) / dur);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.innerText = "₹ " + (from + (target - from) * eased).toFixed(2);
+                    if (p < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            }
+            const balEl = document.querySelector("[data-gw-balance]");
+            if (balEl) countUp(balEl, GW.totalBalance(u));
+            GW.refreshBalance().then(function () {
+                const me = GW.user();
+                if (me && balEl) countUp(balEl, GW.totalBalance(me));
+            });
         })();
     </script>
 

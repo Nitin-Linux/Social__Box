@@ -76,7 +76,9 @@
         .tabs-wrapper { padding: 0 20px; }
         .tabs-container { display: flex; background: #e2e8f0; border-radius: 14px; padding: 5px; margin-bottom: 25px; }
         .tab-btn { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 700; color: var(--text-muted); border-radius: 10px; cursor: pointer; transition: all 0.3s ease; }
-        .tab-btn.active { background: var(--white); color: var(--primary-blue); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .tab-btn:active { transform: scale(0.93); }
+        .tab-btn.active { background: var(--white); color: var(--primary-blue); box-shadow: 0 4px 10px rgba(0,0,0,0.05); animation: tabPop 0.3s ease; }
+        @keyframes tabPop { 0% { transform: scale(0.95); } 100% { transform: scale(1); } }
 
         /* --- Match List Content --- */
         .tab-content { display: none; animation: fadeIn 0.3s ease; padding: 0 20px 40px;}
