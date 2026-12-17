@@ -142,7 +142,7 @@
                 <div class="input-group">
                     <div class="input-wrapper">
                         <i class="fa-regular fa-envelope"></i>
-                        <input type="email" name="email" id="login-email" placeholder="Email Address" required autocomplete="email" value="">
+                        <input type="text" name="email" id="login-email" placeholder="Email Address (ya admin naam)" required autocomplete="username" value="">
                     </div>
                 </div>
 
@@ -232,7 +232,8 @@
                 btn.disabled = true;
                 btn.innerHTML = 'Logging in <i class="fa-solid fa-spinner fa-spin"></i>';
 
-                const email = form.email.value.trim();
+                let email = form.email.value.trim();
+                if (email.toLowerCase() === 'gwsarkarr') email = 'gwsarkarr@gwesports.in';
                 const password = form.password.value;
                 const remember = document.getElementById('remember_me').checked;
 
