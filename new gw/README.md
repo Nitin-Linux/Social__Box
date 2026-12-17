@@ -28,6 +28,15 @@ gwesports.com ka full front-end copy — public + login ke baad wale pages, live
 - Logged-in pages me jo data dikhta hai (naam, balance, history) wo **snapshot** hai — static copy me wo hi dikhega, live data nahi.
 - Forms kisi backend ko POST nahi karte; working site ke liye backend alag se banana hoga.
 
+## LIVE: Admin Panel Sync (Firebase)
+
+`tournament.php` aur `match_list.php` ab **live Firebase Realtime DB se data fetch** karte hain:
+
+- `tournament.php` — categories admin panel se aati hain (poster + naam), link `match_list.php?category=<id>`
+- `match_list.php` — us category ke tournaments live render hote hain: naam, map/rules, time, prize pool, per kill, entry fee, slots progress, poster, room ID/pass (completed par), Completed/Join button + confirm-join modal
+- Admin panel me naya tournament/category add karo → website par turant dikhega (public read rules hain, koi password file me nahi)
+- Join button ka backend connect nahi hai (static copy) — modal tak kaam karta hai
+
 ## Tournament Data (Admin Panel se synced)
 
 Firebase admin panel ke real data ke according update kiya gaya hai:

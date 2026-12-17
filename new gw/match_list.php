@@ -146,7 +146,7 @@
         <header class="app-top-header">
             <div class="header-title">
                 <a href="ran.php" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
-                Br Full Map            </div>
+                <span id="catTitle">Tournaments</span>            </div>
             <div class="wallet-badge">
                 <i class="fa-solid fa-wallet"></i> ₹<span id="headerBalance">0.00</span>
             </div>
@@ -154,51 +154,11 @@
 
         <div class="content-area">
 
-                <div class="match-card">
-                    <div class="match-header">
-                        <div class="match-title">
-                            <h3>Free fire Br full map tournament #1</h3>
-                            <p><i class="fa-solid fa-map"></i> Bermuda Map &bull; No Emulator</p>
-                        </div>
-                        <div class="match-time"><i class="fa-regular fa-clock"></i> 18:00 &bull; 18 Nov 2026</div>
+                <div id="matchList">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <h4>Loading Matches...</h4>
                     </div>
-
-                    <div class="stats-row">
-                        <div class="stat-box">
-                            <span>Prize Pool</span>
-                            <strong class="prize">&#8377;600</strong>
-                        </div>
-                        <div class="stat-box">
-                            <span>Per Kill</span>
-                            <strong>&#8377;80</strong>
-                        </div>
-                        <div class="stat-box">
-                            <span>Entry Fee</span>
-                            <strong class="fee">&#8377;50</strong>
-                        </div>
-                    </div>
-
-                    <div class="progress-wrapper">
-                        <div class="progress-text"><span>Slots Filled</span><span>1 / 48</span></div>
-                        <div class="progress-bar"><div class="progress-fill" style="width: 2%;"></div></div>
-                    </div>
-
-                    <img src="br-tournament.jpg" alt="Br Full Map Tournament" style="width:100%; border-radius:12px; margin-bottom:15px;">
-
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-bottom:15px;">
-                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px;">
-                            <span style="color:var(--text-muted);">Room ID</span>
-                            <strong style="color:var(--text-dark);">5576845776</strong>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-                            <span style="color:var(--text-muted);">Room Password</span>
-                            <strong style="color:var(--text-dark);">00</strong>
-                        </div>
-                    </div>
-
-                    <button class="btn-join btn-joined" disabled>
-                        <i class="fa-solid fa-circle-check"></i> Completed &bull; Prize Distributed
-                    </button>
                 </div>
 
         </div>
@@ -281,6 +241,95 @@
             toast.innerText = msg; toast.className = "toast show " + type;
             setTimeout(function(){ toast.className = "toast"; }, 3000);
         }
+    </script>
+
+    <script>
+        const DB_URL = "https://gw-esports-559b3-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const categoryId = new URLSearchParams(window.location.search).get("category") || "";
+
+        function esc(s) {
+            const d = document.createElement("div");
+            d.innerText = String(s == null ? "" : s);
+            return d.innerHTML;
+        }
+
+        async function loadMatches() {
+            const box = document.getElementById("matchList");
+            try {
+                const [catRes, tourRes] = await Promise.all([
+                    fetch(DB_URL + "/categories.json"),
+                    fetch(DB_URL + "/tournaments.json")
+                ]);
+                const cats = await catRes.json();
+                const tours = await tourRes.json();
+
+                const cat = cats && cats[categoryId];
+                document.getElementById("catTitle").innerText = cat ? cat.name : "Tournaments";
+
+                if (!tours) {
+                    box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-gamepad"></i><h4>No Matches Available</h4><p>Abhi koi match add nahi hua. Check back later!</p></div>';
+                    return;
+                }
+
+                const list = Object.entries(tours)
+                    .map(([id, t]) => ({ id, ...t }))
+                    .filter(t => t.categoryId === categoryId)
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                if (!list.length) {
+                    box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-gamepad"></i><h4>No Matches Available</h4><p>Matches for <b>' + esc(cat ? cat.name : "this category") + '</b> will be added soon by the admin. Check back later!</p></div>';
+                    return;
+                }
+
+                box.innerHTML = "";
+                for (const t of list) {
+                    const joined = Number(t.joinedCount || 0);
+                    const slots = Number(t.totalSlots || 0) || 1;
+                    const pct = Math.min(100, Math.round((joined / slots) * 100));
+                    const done = t.status === "completed" || t.prizeDistributed === true;
+
+                    const card = document.createElement("div");
+                    card.className = "match-card";
+                    card.innerHTML =
+                        '<div class="match-header">' +
+                            '<div class="match-title">' +
+                                '<h3>' + esc(t.name) + '</h3>' +
+                                '<p><i class="fa-solid fa-map"></i> ' + esc(t.details || "Free Fire Match") + '</p>' +
+                            '</div>' +
+                            '<div class="match-time"><i class="fa-regular fa-clock"></i> ' + esc(t.time || "") + (t.date ? ' &bull; ' + esc(t.date) : '') + '</div>' +
+                        '</div>' +
+                        '<div class="stats-row">' +
+                            '<div class="stat-box"><span>Prize Pool</span><strong class="prize">&#8377;' + esc(t.prizePool != null ? t.prizePool : "—") + '</strong></div>' +
+                            '<div class="stat-box"><span>Per Kill</span><strong>&#8377;' + esc(t.perKill != null ? t.perKill : "—") + '</strong></div>' +
+                            '<div class="stat-box"><span>Entry Fee</span><strong class="fee">&#8377;' + esc(t.entryFee != null ? t.entryFee : "—") + '</strong></div>' +
+                        '</div>' +
+                        '<div class="progress-wrapper">' +
+                            '<div class="progress-text"><span>Slots Filled</span><span>' + joined + ' / ' + slots + '</span></div>' +
+                            '<div class="progress-bar"><div class="progress-fill" style="width: ' + pct + '%;"></div></div>' +
+                        '</div>' +
+                        (t.image ? '<img src="' + t.image + '" alt="Tournament" style="width:100%; border-radius:12px; margin-bottom:15px;">' : '') +
+                        (done
+                            ? '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 15px; margin-bottom:15px;">' +
+                                '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:8px;">' +
+                                    '<span style="color:var(--text-muted);">Room ID</span><strong style="color:var(--text-dark);">' + esc(t.roomId || "—") + '</strong></div>' +
+                                '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">' +
+                                    '<span style="color:var(--text-muted);">Room Password</span><strong style="color:var(--text-dark);">' + esc(t.roomPass || "—") + '</strong></div>' +
+                            '</div>' +
+                            '<button class="btn-join btn-joined" disabled><i class="fa-solid fa-circle-check"></i> Completed &bull; Prize Distributed</button>'
+                            : '<button class="btn-join"><i class="fa-solid fa-bolt"></i> Join Now &#8377;' + esc(t.entryFee != null ? t.entryFee : "") + '</button>'
+                        );
+                    if (!done) {
+                        const btn = card.querySelector(".btn-join");
+                        btn.addEventListener("click", () => openJoinModal(t.id, t.name, Number(t.entryFee) || 0, t.prizePool != null ? t.prizePool : 0, 1, 80));
+                    }
+                    box.appendChild(card);
+                }
+            } catch (e) {
+                box.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><h4>Load Nahi Hua</h4><p>Internet check karke page reload karo.</p></div>';
+            }
+        }
+
+        loadMatches();
     </script>
 </body>
 </html>

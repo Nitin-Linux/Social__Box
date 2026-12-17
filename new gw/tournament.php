@@ -156,60 +156,12 @@
         <!-- Redirection Links -->
         <h3 class="section-title">Battle Arenas</h3>
         
-        <!-- Total 8 Grid Items + 1 Full Width = Perfect Balance! -->
-        <div class="tour-grid">
-
-            <a href="match_list.php?category=br_full_map" target="_top" class="tour-card bg-big" style="grid-column: 1 / -1; padding: 0; overflow: hidden; height: auto; display: block;">
-                <img src="br-full-map-poster.jpg" alt="Br Full Map" style="width:100%; display:block;">
-                <span style="display:block; padding:10px; font-size:13px; font-weight:700;">Br Full Map <i class="fa-solid fa-circle" style="font-size:6px; color:#22c55e; vertical-align:middle;"></i></span>
-            </a>
-
-            <a href="match_list.php?category=free" target="_top" class="tour-card bg-free">
-                <i class="fa-solid fa-gift"></i>
-                <span>Free Match</span>
-            </a>
-
-            <a href="match_list.php?category=1v1" target="_top" class="tour-card bg-1v1">
-                <i class="fa-solid fa-user-ninja"></i>
-                <span>1 v 1 Match</span>
-            </a>
-            
-            <!-- NEW: 1v1 Loanwolf -->
-            <a href="match_list.php?category=1v1_loanwolf" target="_top" class="tour-card bg-1v1-loan">
-                <i class="fa-solid fa-crosshairs"></i>
-                <span>1 v 1 Lone wolf</span>
-            </a>
-
-            <a href="match_list.php?category=2v2" target="_top" class="tour-card bg-2v2">
-                <i class="fa-solid fa-user-group"></i>
-                <span>2 v 2 Match</span>
-            </a>
-            
-            <!-- NEW: 2v2 Loanwolf -->
-            <a href="match_list.php?category=2v2_loanwolf" target="_top" class="tour-card bg-2v2-loan">
-                <i class="fa-solid fa-hand-fist"></i>
-                <span>2 v 2 Lone wolf</span>
-            </a>
-
-            <a href="match_list.php?category=3v3" target="_top" class="tour-card bg-3v3">
-                <i class="fa-solid fa-users"></i>
-                <span>3 v 3 Match</span>
-            </a>
-
-            <a href="match_list.php?category=4v4" target="_top" class="tour-card bg-4v4">
-                <i class="fa-solid fa-skull-crossbones"></i>
-                <span>4 v 4 Clash</span>
-            </a>
-
-            <a href="match_list.php?category=6v6" target="_top" class="tour-card bg-6v6">
-                <i class="fa-solid fa-users-between-lines"></i>
-                <span>6 v 6 Match</span>
-            </a>
-
-            <a href="match_list.php?category=rank" target="_top" class="tour-card bg-big">
-                <i class="fa-solid fa-crown"></i>
-                <span>Classic Rank Tournament</span>
-            </a>
+        <!-- Categories: LIVE from Admin Panel (Firebase) -->
+        <div class="tour-grid" id="catGrid">
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <h4>Loading Arenas...</h4>
+            </div>
         </div>
 
         <!-- Clean About Section & Dynamic Social Links -->
@@ -227,6 +179,42 @@
             <p>Your ultimate gaming destination. Compete in daily tournaments, climb the leaderboards, and win real rewards. Play fair, connect with players, and game on!</p>
         </div>
     </main>
+
+    <script>
+        const DB_URL = "https://gw-esports-559b3-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        async function loadCategories() {
+            const grid = document.getElementById("catGrid");
+            try {
+                const res = await fetch(DB_URL + "/categories.json");
+                const cats = await res.json();
+                grid.innerHTML = "";
+                if (!cats) {
+                    grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;"><i class="fa-solid fa-gamepad"></i><h4>No Arenas Yet</h4><p>Admin ne abhi tak koi category add nahi ki.</p></div>';
+                    return;
+                }
+                const items = Object.entries(cats)
+                    .map(([id, c]) => ({ id, name: c.name || "Tournament", poster: c.poster || "" }))
+                    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                for (const c of items) {
+                    const a = document.createElement("a");
+                    a.href = "match_list.php?category=" + encodeURIComponent(c.id);
+                    a.target = "_top";
+                    a.className = "tour-card bg-big";
+                    a.style.cssText = "grid-column: 1 / -1; padding: 0; overflow: hidden; height: auto; display: block;";
+                    a.innerHTML = (c.poster
+                        ? '<img src="' + c.poster + '" alt="' + c.name + '" style="width:100%; display:block;">'
+                        : '<i class="fa-solid fa-trophy" style="font-size:26px; padding:18px 0 4px;"></i>')
+                        + '<span style="display:block; padding:10px; font-size:13px; font-weight:700;">' + c.name
+                        + ' <i class="fa-solid fa-circle" style="font-size:6px; color:#22c55e; vertical-align:middle;"></i></span>';
+                    grid.appendChild(a);
+                }
+            } catch (e) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;"><i class="fa-solid fa-wifi"></i><h4>Load Nahi Hua</h4><p>Internet check karke page reload karo.</p></div>';
+            }
+        }
+        loadCategories();
+    </script>
 
 </body>
 </html>
