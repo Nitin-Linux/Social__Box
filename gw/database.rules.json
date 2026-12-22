@@ -1,0 +1,113 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)",
+        "isAdmin": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+        },
+        "wallet": {
+          "winning": {
+            ".write": "auth != null && (root.child('users/' + auth.uid + '/isAdmin').val() === true || (!data.exists() && (!newData.exists() || newData.val() === 0)) || (data.isNumber() && newData.isNumber() && (newData.val() <= data.val() || data.val() === 0)))"
+          },
+          "deposit": {
+            ".write": "auth != null && (root.child('users/' + auth.uid + '/isAdmin').val() === true || (!data.exists() && (!newData.exists() || newData.val() === 0)) || (data.isNumber() && newData.isNumber() && (newData.val() <= data.val() || data.val() === 0)))"
+          }
+        },
+        "winningBalance": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/isAdmin').val() === true || (!data.exists() && (!newData.exists() || newData.val() === 0)) || (data.isNumber() && newData.isNumber() && (newData.val() <= data.val() || data.val() === 0)))"
+        },
+        "depositBalance": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/isAdmin').val() === true || (!data.exists() && (!newData.exists() || newData.val() === 0)) || (data.isNumber() && newData.isNumber() && (newData.val() <= data.val() || data.val() === 0)))"
+        },
+        "coins": {
+          ".write": "auth != null && (root.child('users/' + auth.uid + '/isAdmin').val() === true || (!data.exists() && (!newData.exists() || newData.val() === 0)) || (data.isNumber() && newData.isNumber() && (newData.val() <= data.val() || data.val() === 0)))"
+        }
+      }
+    },
+    "deposits": {
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+      }
+    },
+    "depositHistory": {
+      "$uid": {
+        ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+      }
+    },
+    "payouts": {
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+      }
+    },
+    "withdrawalRequests": {
+      "$uid": {
+        ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+      }
+    },
+    "transactions": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "prizeDistributions": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "adminSessions": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "settings": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true",
+      "qrToggle": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "tournaments": {
+      "$tid": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true",
+        "participants": {
+          "$uid": {
+            ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+          }
+        },
+        "joinedCount": {
+          ".write": "auth != null"
+        }
+      }
+    },
+    "tournamentEntries": {
+      "$uid": {
+        ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+      }
+    },
+    "tournamentProofs": {
+      "$tid": {
+        "$uid": {
+          ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
+        }
+      }
+    },
+    "categories": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "tournamentCategories": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "leaderboard": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "leaderboards": {
+      ".write": "auth != null && root.child('users/' + auth.uid + '/isAdmin').val() === true"
+    },
+    "notifications": {
+      ".write": "auth != null"
+    },
+    "joined_matches": {
+      ".write": "auth != null"
+    },
+    "squad_invites": {
+      ".write": "auth != null"
+    }
+  }
+}
