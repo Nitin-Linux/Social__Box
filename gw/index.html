@@ -71,7 +71,7 @@
 <div class="bg-surface-container-low p-2.5 rounded-lg flex flex-col items-center text-center transition-all hover:bg-surface-container">
 <span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-1">Total</span>
 <span class="font-headline-sm text-headline-sm text-on-surface font-bold" id="ws-prize">&mdash;</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] mt-0.5">Prize Pool</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px] mt-0.5">Won by Players</span>
 </div>
 </div>
 <!-- Live Tournament Teaser Ribbon -->
@@ -457,20 +457,38 @@
       try {
         const tsSnap = await get(ref(db, 'tournaments'));
         const tsData = tsSnap.val() || {};
-        let active = 0, live = 0, prize = 0;
+        let active = 0, live = 0;
         Object.keys(tsData).forEach(k => {
           const t = tsData[k] || {};
           const st = String(t.status || '').toLowerCase();
-          if (st !== 'completed') { active++; prize += Number(t.prizePool) || 0; }
+          if (st !== 'completed') active++;
           if (st === 'live') live++;
         });
         setTxt('ws-tournaments', String(active));
-        setTxt('ws-prize', '\u20B9' + (prize >= 1000 ? (Math.round(prize / 100) / 10) + 'K' : prize));
         if (live > 0) setTxt('ws-live-chip', live + ' Live Match' + (live > 1 ? 'es' : ''));
       } catch (e) {}
       try {
         const usSnap = await get(ref(db, 'users'));
-        setTxt('ws-players', String(Object.keys(usSnap.val() || {}).length));
+        const usData = usSnap.val() || {};
+        let players = 0, won = 0;
+        Object.keys(usData).forEach(k => {
+          const u = usData[k];
+          if (!u || typeof u !== 'object') return;
+          players++;
+          const w = u.wallet || {};
+          won += Number(w.winning != null ? w.winning : (u.winningBalance != null ? u.winningBalance : u.winnings)) || 0;
+        });
+        try {
+          const psSnap = await get(ref(db, 'payouts'));
+          const psData = psSnap.val() || {};
+          Object.keys(psData).forEach(k => {
+            const p = psData[k] || {};
+            const st = String(p.status || '').toLowerCase();
+            if (st === 'paid' || st === 'approved') won += Number(p.amount) || 0;
+          });
+        } catch (e) {}
+        setTxt('ws-players', String(players));
+        setTxt('ws-prize', '\u20B9' + (won >= 1000 ? (Math.round(won / 100) / 10) + 'K' : won));
       } catch (e) {}
     })();
     showMessage('Firebase connected. You can create an account or sign in.', 'success');
