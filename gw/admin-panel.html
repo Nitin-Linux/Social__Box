@@ -1190,12 +1190,27 @@ function readTournamentForm(){
     updatedAt: Date.now()
   };
 }
+function notifyTournamentPlayers(tid, tname, msg){
+  try{
+    db.ref('tournaments/'+tid+'/participants').once('value').then(function(s){
+      var parts = s.val() || {}; var at = Date.now(); var n = 0;
+      Object.keys(parts).forEach(function(uid){
+        if(!uid) return; n++;
+        db.ref('notifications/' + uid + '/n_' + at + '_' + Math.random().toString(36).slice(2,8)).set({ type:'tournament', tournamentId:tid, tournamentTitle:tname||'', message:msg, createdAt:at, read:false });
+      });
+      if(n) toast('Notified ' + n + ' player' + (n>1?'s':''), 'sync');
+    }).catch(function(){});
+  }catch(e){}
+}
 function saveTournament(){
   if(!db) return toast('Firebase config missing','warning');
   var data = readTournamentForm();
   if(!data) return;
   if(state.editingTournament){
-    db.ref('tournaments/'+state.editingTournament).update(data).then(function(){ toast('Tournament updated'); resetTournamentForm(); });
+    var tid = state.editingTournament, tname = data.name || '';
+    var msg = 'Tournament "' + tname + '" was updated by admin. Open Tournaments for the latest details.';
+    if(data.roomId) msg = 'Tournament "' + tname + '": Room ID & password are now available. Check Tournaments.';
+    db.ref('tournaments/'+state.editingTournament).update(data).then(function(){ toast('Tournament updated'); notifyTournamentPlayers(tid, tname, msg); resetTournamentForm(); });
   } else {
     data.createdAt = Date.now();
     data.registered = 0;
@@ -1253,7 +1268,7 @@ async function deleteTournament(id){
   if(!(await gwAsk({title:'Delete Tournament', msg:'Delete tournament "'+t.name+'"?', okLabel:'Delete'}))) return;
   db.ref('tournaments/'+id).remove().then(function(){ toast('Tournament deleted','delete'); });
 }
-function setTournamentStatus(id, status){ db.ref('tournaments/'+id+'/status').set(status).then(function(){ toast('Status: '+status.toUpperCase(),'sync'); }); }
+function setTournamentStatus(id, status){ db.ref('tournaments/'+id+'/status').set(status).then(function(){ toast('Status: '+status.toUpperCase(),'sync'); var t=(state.tournaments&&state.tournaments[id])||{}; var nm=t.name||''; notifyTournamentPlayers(id, nm, 'Tournament "'+nm+'" is now '+String(status).toUpperCase()+'.'); }); }
 function statusBadge(status){
   if(status==='live') return '<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm whitespace-nowrap uppercase tracking-wider shadow-[0_0_8px_rgba(225,1,17,0.4)] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-on-secondary-container animate-pulse"></span>Live</span>';
   if(status==='completed') return '<span class="px-2 py-0.5 rounded bg-surface-container-highest text-tertiary font-label-sm text-label-sm whitespace-nowrap uppercase tracking-wider">Completed</span>';
