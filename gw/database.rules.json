@@ -108,11 +108,6 @@
     },
     "squad_invites": {
       ".write": "auth != null"
-    },
-    "fcmTokens": {
-      "$uid": {
-        ".write": "auth != null && ($uid === auth.uid || root.child('users/' + auth.uid + '/isAdmin').val() === true)"
-      }
     }
   }
 }

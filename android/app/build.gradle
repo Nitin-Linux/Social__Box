@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
 }
 
 android {
@@ -11,8 +10,8 @@ android {
         applicationId 'com.gwesports.app'
         minSdk 21
         targetSdk 34
-        versionCode 8
-        versionName '1.7'
+        versionCode 7
+        versionName '1.6'
     }
 
     signingConfigs {
@@ -35,8 +34,4 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-}
-
-dependencies {
-    implementation 'com.google.firebase:firebase-messaging:24.1.0'
 }
