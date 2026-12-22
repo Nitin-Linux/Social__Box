@@ -404,6 +404,24 @@
         setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
       }
     });
+    // Persistent session: restore login on app restart using saved credentials.
+    // Cleared only when the user presses Logout. Skipped right after a logout.
+    (async () => {
+      let __out = false;
+      try { __out = sessionStorage.getItem('gwLoggedOut') === '1'; } catch (e) {}
+      let __se = null, __sp = null;
+      try { __se = localStorage.getItem('gwSavedEmail'); __sp = localStorage.getItem('gwSavedPwd'); } catch (e) {}
+      if (__se && __sp && !__out) {
+        try {
+          await signInWithEmailAndPassword(auth, __se, __sp);
+          __gwAuto = true;
+          showMessage('Welcome back — opening panel...', 'success');
+          setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
+        } catch (e) {
+          try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e2) {}
+        }
+      }
+    })();
     showMessage('Firebase connected. You can create an account or sign in.', 'success');
     setTimeout(clearMessage, 2500);
   } catch (error) {
@@ -533,6 +551,7 @@
           if (rememberBox.checked) localStorage.setItem('gwRememberEmail', email);
           else localStorage.removeItem('gwRememberEmail');
         }
+        try { localStorage.setItem('gwSavedEmail', email); localStorage.setItem('gwSavedPwd', loginPwd.value); } catch (e) {}
         showMessage(`Welcome back, ${profile.gameName || 'Player'}! Opening user panel...`, 'success');
         setTimeout(() => { window.location.href='user-panel.html'; }, 800);
       }
