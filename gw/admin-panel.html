@@ -96,7 +96,7 @@
       </div>
     </div>
     <nav class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-1" id="main-nav">
-      <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="tournaments" href="#" onclick="setSection('tournaments');return false;"><span class="material-symbols-outlined text-[20px]">emoji_events</span><span class="font-label-sm text-label-sm">Tournaments</span></a>
+      <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="overview" href="#" onclick="setSection('overview');return false;"><span class="material-symbols-outlined text-[20px]">space_dashboard</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="tournaments" href="#" onclick="setSection('tournaments');return false;"><span class="material-symbols-outlined text-[20px]">emoji_events</span><span class="font-label-sm text-label-sm">Tournaments</span></a>
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="matches" href="#" onclick="setSection('matches');return false;"><span class="material-symbols-outlined text-[20px]">sports_esports</span><span class="font-label-sm text-label-sm">Matches</span></a>
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="deposits" href="#" onclick="setSection('deposits');return false;"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span><span class="font-label-sm text-label-sm">Deposits</span></a>
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="payouts" href="#" onclick="setSection('payouts');return false;"><span class="material-symbols-outlined text-[20px]">payments</span><span class="font-label-sm text-label-sm">Payouts</span></a>
@@ -126,6 +126,50 @@
 </div>
 
 <!-- ============================ TOURNAMENTS SECTION ============================ -->
+<section data-section="overview" class="hidden flex-col w-full space-y-4">
+  <div class="bg-surface-container-low p-4 rounded-xl shadow-lg">
+    <div class="font-headline-sm text-headline-sm text-on-surface font-bold">Admin Dashboard</div>
+    <p class="font-body-sm text-body-sm text-tertiary mt-1">Everything at a glance. Tap a card to open that section.</p>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5">
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('deposits')">
+      <span class="material-symbols-outlined text-[22px] text-primary">account_balance_wallet</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-pending-deposits">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Pending Deposits</span>
+    </button>
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('payouts')">
+      <span class="material-symbols-outlined text-[22px] text-primary">payments</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-pending-payouts">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Pending Payouts</span>
+    </button>
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('users')">
+      <span class="material-symbols-outlined text-[22px] text-primary">group</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-users">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Players</span>
+    </button>
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('tournaments')">
+      <span class="material-symbols-outlined text-[22px] text-primary">emoji_events</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-tournaments">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Active Tournaments</span>
+    </button>
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('categories')">
+      <span class="material-symbols-outlined text-[22px] text-primary">category</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-categories">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Match Categories</span>
+    </button>
+    <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('tournaments')">
+      <span class="material-symbols-outlined text-[22px] text-primary">photo_camera</span>
+      <span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold leading-none" id="ov-proofs">0</span>
+      <span class="font-label-sm text-label-sm text-tertiary">Screenshots Waiting</span>
+    </button>
+  </div>
+  <div class="bg-surface-container-low p-4 rounded-xl shadow-lg flex flex-col gap-2">
+    <div class="font-headline-sm text-headline-sm text-on-surface font-bold">Quick Actions</div>
+    <button type="button" class="w-full h-11 rounded-lg bg-secondary-container text-on-secondary-container font-bold flex items-center justify-center gap-2" onclick="setSection('tournaments');openFormCard('tournament-form-card')"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New Tournament</span></button>
+    <button type="button" class="w-full h-11 rounded-lg bg-secondary-container text-on-secondary-container font-bold flex items-center justify-center gap-2" onclick="setSection('matches');openFormCard('match-form-card')"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New Match</span></button>
+    <button type="button" class="w-full h-11 rounded-lg bg-surface-container-high text-on-surface font-bold flex items-center justify-center gap-2" onclick="setSection('categories')"><span class="material-symbols-outlined text-[18px]">category</span><span>Add Match Category</span></button>
+  </div>
+</section>
 <section data-section="tournaments" class="flex flex-col w-full space-y-4">
   <div class="grid grid-cols-3 gap-2">
     <div class="bg-surface-container-high p-3 rounded-lg flex flex-col justify-between shadow-md">
@@ -180,7 +224,8 @@
   </div>
 
   <!-- Create / Edit Tournament -->
-  <div class="bg-surface-container-low p-4 rounded-xl flex flex-col gap-3.5 shadow-lg" id="tournament-form-card">
+  <button type="button" class="w-full h-12 rounded-lg bg-secondary-container text-on-secondary-container font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all" onclick="toggleFormCard('tournament-form-card')"><span class="material-symbols-outlined text-[20px]">add_circle</span><span>New Tournament</span></button>
+<div class="bg-surface-container-low p-4 rounded-xl flex flex-col gap-3.5 shadow-lg hidden" id="tournament-form-card">
     <div class="relative w-full h-28 rounded-lg overflow-hidden bg-surface-container-highest border border-outline-variant/30 group">
       <img class="w-full h-full object-cover hidden" id="form-tournament-preview" alt="Tournament Poster">
       <div class="absolute inset-0 flex items-center justify-center" id="form-tournament-placeholder">
@@ -342,7 +387,8 @@
 </section>
 <!-- ============================ MATCHES SECTION ============================ -->
 <section data-section="matches" class="hidden flex-col w-full space-y-4">
-  <div class="bg-surface-container-low p-4 rounded-xl flex flex-col gap-3.5 shadow-lg">
+  <button type="button" class="w-full h-12 rounded-lg bg-secondary-container text-on-secondary-container font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all" onclick="toggleFormCard('match-form-card')"><span class="material-symbols-outlined text-[20px]">add_circle</span><span>New Match</span></button>
+<div class="bg-surface-container-low p-4 rounded-xl flex flex-col gap-3.5 shadow-lg hidden" id="match-form-card">
     <div class="flex items-center justify-between pb-1">
       <div class="flex items-center gap-2">
         <div class="w-7 h-7 rounded bg-secondary-container/20 flex items-center justify-center">
@@ -917,7 +963,7 @@ var db = null;
 var state = {
   categories: {}, tournaments: {}, matches: {}, users: {},
   deposits: {}, payouts: {}, proofs: {}, distributions: {},
-  activeSection: 'tournaments',
+  activeSection: 'overview',
   categoryFilter: 'all',
   depFilter: 'all', payFilter: 'all', usrFilter: 'all',
   editingTournament: null, editingMatch: null,
@@ -1002,7 +1048,7 @@ function fbConfigured(){
 }
 
 function init(){
-  setSection('tournaments');
+  setSection('overview');
   if(!fbConfigured()){
     document.getElementById('fb-warning').classList.remove('hidden');
     document.getElementById('sync-chip').innerText = 'OFFLINE \u2022 FIREBASE CONFIG PENDING';
@@ -1050,8 +1096,31 @@ function updateStats(){
   var vol = 0;
   Object.keys(state.deposits).forEach(function(k){ if(state.deposits[k].status==='approved') vol += Number(state.deposits[k].amount)||0; });
   document.getElementById('stat-volume').innerText = fmt(vol);
+  renderOverview();
 }
 
+function renderOverview(){
+  var pd = 0; Object.keys(state.deposits||{}).forEach(function(k){ var x=state.deposits[k]||{}; if(String(x.status||'').toLowerCase()==='pending') pd++; });
+  var el = document.getElementById('ov-pending-deposits'); if(el) el.innerText = pd;
+  var pp = 0; Object.keys(state.payouts||{}).forEach(function(k){ var x=state.payouts[k]||{}; if(String(x.status||'').toLowerCase()==='pending') pp++; });
+  el = document.getElementById('ov-pending-payouts'); if(el) el.innerText = pp;
+  el = document.getElementById('ov-users'); if(el) el.innerText = Object.keys(state.users||{}).length;
+  var at = 0; Object.keys(state.tournaments||{}).forEach(function(k){ var x=state.tournaments[k]||{}; if(String(x.status||'').toLowerCase()!=='completed') at++; });
+  el = document.getElementById('ov-tournaments'); if(el) el.innerText = at;
+  el = document.getElementById('ov-categories'); if(el) el.innerText = Object.keys(state.categories||{}).length;
+  var pf = 0; Object.keys(state.proofs||{}).forEach(function(k){ Object.keys(state.proofs[k]||{}).forEach(function(p){ if(state.proofs[k][p] && state.proofs[k][p].status!=='rejected') pf++; }); });
+  el = document.getElementById('ov-proofs'); if(el) el.innerText = pf;
+}
+function toggleFormCard(id){
+  var el = document.getElementById(id); if(!el) return;
+  var nowHidden = el.classList.toggle('hidden');
+  if(!nowHidden){ try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+}
+function openFormCard(id){
+  var el = document.getElementById(id); if(!el) return;
+  el.classList.remove('hidden');
+  try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
 function renderAll(){ renderCategoryChips(); renderCategories(); fillCategorySelects(); renderTournaments(); renderMatches(); renderDeposits(); renderPayouts(); renderUsers(); updateStats(); }
 
 /* ---------------- categories ---------------- */
@@ -1217,6 +1286,7 @@ function saveTournament(){
 function editTournament(id){
   var t = state.tournaments[id]; if(!t) return;
   state.editingTournament = id;
+  openFormCard('tournament-form-card');
   document.getElementById('tf-name').value = t.name||'';
   document.getElementById('tf-details').value = t.details||'';
   document.getElementById('tf-image-url').value = (t.image && t.image.indexOf('data:')!==0) ? t.image : '';
@@ -1353,6 +1423,7 @@ function saveMatch(){
 function editMatch(id){
   var m = state.matches[id]; if(!m) return;
   state.editingMatch = id;
+  openFormCard('match-form-card');
   document.getElementById('mf-name').value = m.name||'';
   document.getElementById('mf-category').value = m.categoryId||'';
   document.getElementById('mf-status').value = m.status||'upcoming';
