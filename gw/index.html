@@ -393,13 +393,24 @@
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
+    let __touched = false;
+    try { ['pointerdown','focusin','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { __touched = true; }, { capture: true })); } catch (e) {}
     let __gwAuto = false;
     onAuthStateChanged(auth, user => {
       if (user && !__gwAuto) {
         let __out = false;
         try { __out = sessionStorage.getItem('gwLoggedOut') === '1'; } catch (e) {}
         if (__out) { try { signOut(auth); } catch (e) {} return; }
+        if (__touched) return;
         __gwAuto = true;
+        if (user.email === 'gwsarkarr@gwesports.in') {
+          let __atk = null; try { __atk = localStorage.getItem('gwAdminToken'); } catch (e) {}
+          if (__atk) {
+            showMessage('Admin session — opening admin panel...', 'success');
+            setTimeout(() => { window.location.href = 'admin-panel.html'; }, 400);
+          }
+          return;
+        }
         showMessage('Already logged in — opening panel...', 'success');
         setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
       }
@@ -416,7 +427,7 @@
           await signInWithEmailAndPassword(auth, __se, __sp);
           __gwAuto = true;
           showMessage('Welcome back — opening panel...', 'success');
-          setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
+          setTimeout(() => { if (!__touched) window.location.href = 'user-panel.html'; }, 1200);
         } catch (e) {
           try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e2) {}
         }
@@ -510,6 +521,7 @@
     try { sessionStorage.removeItem('gwLoggedOut'); } catch (e) {}
     const email=$('emailInput').value.trim().toLowerCase();
     if (email===ADMIN_EMAIL && loginPwd.value===ADMIN_PASSWORD) {
+      __gwAuto = true;
       const button=$('submitButton'), original=button.innerHTML;
       button.disabled=true;
       button.innerHTML='<span class="material-symbols-outlined animate-spin">refresh</span><span>Opening Admin...</span>';
@@ -527,6 +539,7 @@
           expiresAt: Date.now() + 12*60*60*1000
         });
         localStorage.setItem('gwAdminToken', token);
+        try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e) {}
         showMessage('Admin access granted. Opening admin panel...', 'success');
         setTimeout(() => { window.location.href='admin-panel.html'; }, 600);
       } catch (sessionErr) {
