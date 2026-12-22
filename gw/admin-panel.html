@@ -129,8 +129,7 @@
 <section data-section="overview" class="hidden flex-col w-full space-y-4">
   <div class="bg-surface-container-low p-4 rounded-xl shadow-lg">
     <div class="font-headline-sm text-headline-sm text-on-surface font-bold">Admin Dashboard</div>
-    <p class="font-body-sm text-body-sm text-tertiary mt-1">Everything at a glance. Tap a card to open that section.</p>
-  </div>
+    </div>
   <div class="grid grid-cols-2 gap-2.5">
     <button type="button" class="bg-surface-container-low p-4 rounded-xl shadow-md flex flex-col items-start gap-2 text-left active:scale-95 transition-all" onclick="setSection('deposits')">
       <span class="material-symbols-outlined text-[22px] text-primary">account_balance_wallet</span>
@@ -209,7 +208,7 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[18px] text-primary">category</span>
-        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Modes &amp; Rules</span>
+        <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Match Categories</span>
       </div>
       <button class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-transform shadow-[0_0_8px_rgba(225,1,17,0.4)]" type="button" onclick="setSection('categories')">
         <span class="material-symbols-outlined text-[14px]">add</span>
@@ -250,7 +249,6 @@
         </div>
         <span class="font-headline-sm text-headline-sm text-on-surface font-bold" id="form-tournament-title-label">Quick Create Tournament</span>
       </div>
-      <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest px-2 py-0.5 rounded bg-surface-container-highest">Admin Slot</span>
     </div>
     <div class="flex flex-col gap-1">
       <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Tournament Title</label>
@@ -396,7 +394,6 @@
         </div>
         <span class="font-headline-sm text-headline-sm text-on-surface font-bold" id="form-match-title-label">Quick Create Match</span>
       </div>
-      <span class="font-label-sm text-label-sm text-primary uppercase tracking-widest px-2 py-0.5 rounded bg-surface-container-highest">Admin Slot</span>
     </div>
     <div class="flex flex-col gap-1">
       <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Match Title</label>
@@ -485,51 +482,21 @@
 
 <!-- ============================ DEPOSITS SECTION ============================ -->
 <section data-section="deposits" class="hidden flex-col w-full space-y-4">
-  <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-    <div class="relative overflow-hidden bg-surface-container rounded-lg p-3.5 flex flex-col justify-between shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Collected Total</span>
-        <span class="px-1.5 py-0.5 rounded text-[9px] font-label-sm font-bold bg-primary-container/20 text-primary">LIVE INFLOW</span>
-      </div>
-      <div class="mt-2 flex items-baseline gap-2">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface tracking-tight" id="dep-total">&#8377;0</span>
-        <span class="font-label-sm text-label-sm text-tertiary" id="dep-total-count">0 txns</span>
-      </div>
-      <div class="mt-2 flex items-center gap-1.5">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
-        <span class="font-body-sm text-body-sm text-secondary truncate">Approved deposits only</span>
-      </div>
+  <section class="grid grid-cols-3 gap-2">
+    <div class="bg-surface-container-high p-3 rounded-lg shadow-md">
+      <div class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Collected</div>
+      <div class="mt-2 font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface leading-none" id="dep-total">&#8377;0</div>
+      <div class="font-label-sm text-label-sm text-tertiary mt-0.5" id="dep-total-count">0 txns</div>
     </div>
-    <div class="relative overflow-hidden bg-surface-container rounded-lg p-3.5 flex flex-col justify-between shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Firebase RTDB</span>
-        <div class="flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-          <span class="font-label-sm text-label-sm font-bold text-primary">Live</span>
-        </div>
-      </div>
-      <div class="mt-2 flex items-baseline gap-2">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface tracking-tight" id="dep-pending">0</span>
-        <span class="font-label-sm text-label-sm text-outline">Pending</span>
-      </div>
-      <div class="mt-2 flex items-center justify-between text-tertiary">
-        <span class="font-body-sm text-body-sm">Realtime stream</span>
-        <span class="font-label-sm text-label-sm text-on-surface-variant font-mono">RTDB</span>
-      </div>
+    <div class="bg-surface-container-high p-3 rounded-lg shadow-md">
+      <div class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Pending</div>
+      <div class="mt-2 font-headline-lg-mobile text-headline-lg-mobile font-bold text-secondary leading-none" id="dep-pending">0</div>
+      <div class="font-label-sm text-label-sm text-tertiary mt-0.5">Need action</div>
     </div>
-    <div class="relative overflow-hidden bg-surface-container rounded-lg p-3.5 flex flex-col justify-between shadow-md">
-      <div class="flex items-center justify-between">
-        <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Action Required</span>
-        <span class="px-1.5 py-0.5 rounded text-[9px] font-label-sm font-bold bg-secondary-container text-on-secondary-container">REVIEW</span>
-      </div>
-      <div class="mt-2 flex items-baseline gap-2">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-secondary tracking-tight" id="dep-rejected">0</span>
-        <span class="font-label-sm text-label-sm text-tertiary">Rejected</span>
-      </div>
-      <div class="mt-2 flex items-center gap-1 text-secondary-fixed-dim">
-        <span class="material-symbols-outlined text-[14px]">warning</span>
-        <span class="font-body-sm text-body-sm truncate">Screenshot verify karke action lein</span>
-      </div>
+    <div class="bg-surface-container-high p-3 rounded-lg shadow-md">
+      <div class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Rejected</div>
+      <div class="mt-2 font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface leading-none" id="dep-rejected">0</div>
+      <div class="font-label-sm text-label-sm text-tertiary mt-0.5">All time</div>
     </div>
   </section>
   <section class="bg-surface-container-low rounded-lg p-3 space-y-2.5 shadow-sm">
@@ -538,7 +505,7 @@
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline">
           <span class="material-symbols-outlined text-[18px]">search</span>
         </div>
-        <input class="w-full h-11 pl-9 pr-3 rounded bg-surface-container-highest text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-bright focus:text-on-surface" id="dep-search" placeholder="Search Txn ID, UID, ya Gamer Tag..." type="text" oninput="renderDeposits()">
+        <input class="w-full h-11 pl-9 pr-3 rounded bg-surface-container-highest text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-bright focus:text-on-surface" id="dep-search" placeholder="Search Txn ID, UID or Gamer Tag..." type="text" oninput="renderDeposits()">
       </div>
     </div>
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="dep-status-tabs">
@@ -548,13 +515,7 @@
       <button class="status-tab shrink-0 px-2.5 py-1.5 rounded text-left font-label-sm text-label-sm font-semibold transition-all bg-surface-container text-tertiary hover:text-on-surface" onclick="filterDeposits('rejected',this)">Rejected (0)</button>
     </div>
   </section>
-  <div class="flex items-center justify-between px-1">
-    <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-primary text-[18px]">receipt_long</span>
-      <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">Deposit Audit Ledger</h2>
-    </div>
-    <span class="font-label-sm text-label-sm text-outline">Showing real-time stream</span>
-  </div>
+  <h2 class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight px-1">Deposits</h2>
   <div class="space-y-3" id="deposit-list"></div>
 </section>
 <!-- ============================ PAYOUTS SECTION ============================ -->
@@ -568,13 +529,8 @@
           <span class="font-label-sm text-label-sm text-on-surface" id="pay-pending-count">0 REQ</span>
         </div>
       </div>
-      <div class="mt-2 flex items-baseline gap-1.5">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface" id="pay-pending-amount">&#8377;0</span>
-        <span class="font-label-sm text-label-sm text-primary">Locked</span>
-      </div>
-      <div class="mt-2 w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
-        <div class="bg-primary-container h-full rounded-full w-[8%]" id="pay-pending-bar"></div>
-      </div>
+      <div class="mt-2 font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface leading-none" id="pay-pending-amount">&#8377;0</div>
+      <div class="font-label-sm text-label-sm text-tertiary mt-0.5">Pending amount</div>
     </div>
     <div class="bg-surface-container-low p-3.5 rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden">
       <div class="flex items-center justify-between">
@@ -584,18 +540,13 @@
           <span class="font-label-sm text-label-sm text-on-surface" id="pay-paid-count">0 SETTLED</span>
         </div>
       </div>
-      <div class="mt-2 flex items-baseline gap-1.5">
-        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface" id="pay-paid-amount">&#8377;0</span>
-        <span class="font-label-sm text-label-sm text-tertiary">Instant UPI</span>
-      </div>
-      <div class="mt-2 w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
-        <div class="bg-tertiary h-full rounded-full w-[8%]" id="pay-paid-bar"></div>
-      </div>
+      <div class="mt-2 font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface leading-none" id="pay-paid-amount">&#8377;0</div>
+      <div class="font-label-sm text-label-sm text-tertiary mt-0.5">Paid out</div>
     </div>
   </div>
   <div class="flex flex-col space-y-2.5">
     <div class="relative w-full">
-      <input class="w-full h-12 bg-surface-container-low text-on-surface placeholder-outline pl-11 pr-4 rounded-xl font-body-md text-body-md shadow-inner outline-none focus:bg-surface-container transition-all" placeholder="Search UPI VPA, Player UID, ya req_ID..." type="text" id="pay-search" oninput="renderPayouts()">
+      <input class="w-full h-12 bg-surface-container-low text-on-surface placeholder-outline pl-11 pr-4 rounded-xl font-body-md text-body-md shadow-inner outline-none focus:bg-surface-container transition-all" placeholder="Search UPI ID, Player UID or Request ID..." type="text" id="pay-search" oninput="renderPayouts()">
       <span class="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-outline pointer-events-none">search</span>
     </div>
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pay-filter-pills">
@@ -608,42 +559,17 @@
   <div class="flex flex-col space-y-3.5">
     <div class="flex items-center justify-between px-1">
       <span class="font-label-md text-label-md font-bold tracking-wider text-outline uppercase">Active Escrow Queue</span>
-      <span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-ping"></span>
-        Live Polling
-      </span>
     </div>
     <div class="flex flex-col gap-3.5" id="payout-queue"></div>
     <div class="pt-2 flex items-center justify-between px-1">
       <span class="font-label-md text-label-md font-bold tracking-wider text-outline uppercase">Settled History</span>
-      <span class="font-label-sm text-label-sm text-primary flex items-center gap-0.5">Full Audit Log</span>
     </div>
     <div class="flex flex-col gap-3" id="payout-history"></div>
-  </div>
-  <div class="p-3 bg-surface-container-low rounded-xl flex items-center justify-between text-outline">
-    <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-primary text-[18px]">security</span>
-      <span class="font-label-sm text-label-sm">Escrow Wallet Encrypted &bull; GW Multi-Sig</span>
-    </div>
-    <span class="font-label-sm text-label-sm text-primary">v2.4 Node</span>
   </div>
 </section>
 
 <!-- ============================ USERS SECTION ============================ -->
 <section data-section="users" class="hidden flex-col w-full space-y-4">
-  <div class="flex items-center justify-between px-space-xs py-1">
-    <div class="flex items-center gap-2">
-      <span class="relative flex h-2.5 w-2.5">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary-container"></span>
-      </span>
-      <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface">Vanguard Anti-Cheat Desk</span>
-    </div>
-    <div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-high text-tertiary">
-      <span class="material-symbols-outlined text-[14px] text-primary">bolt</span>
-      <span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Live Audit Node</span>
-    </div>
-  </div>
   <div class="grid grid-cols-2 gap-2">
     <div class="bg-surface-container p-3 rounded-lg flex flex-col justify-between shadow-md">
       <div class="flex items-center justify-between">
@@ -654,10 +580,7 @@
       </div>
       <div class="mt-2">
         <div class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight" id="usr-total">0</div>
-        <div class="flex items-center gap-1 mt-0.5 text-primary text-[11px] font-label-sm">
-          <span class="material-symbols-outlined text-[13px]">cloud_done</span>
-          <span>Firebase RTDB</span>
-        </div>
+        <div class="font-label-sm text-label-sm text-tertiary mt-0.5">Total players</div>
       </div>
     </div>
     <div class="bg-surface-container p-3 rounded-lg flex flex-col justify-between shadow-md">
@@ -669,17 +592,14 @@
       </div>
       <div class="mt-2">
         <div class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight" id="usr-banned">0</div>
-        <div class="flex items-center gap-1 mt-0.5 text-on-surface-variant text-[11px] font-label-sm">
-          <span class="material-symbols-outlined text-[13px] text-secondary">block</span>
-          <span>Enforcement Desk</span>
-        </div>
+        <div class="font-label-sm text-label-sm text-tertiary mt-0.5">Banned players</div>
       </div>
     </div>
   </div>
   <div class="flex flex-col space-y-2">
     <div class="relative w-full">
       <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
-      <input class="w-full h-11 pl-10 pr-10 bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-high transition-all" placeholder="Search IGN, UID, ya Email..." type="text" id="usr-search" oninput="renderUsers()">
+      <input class="w-full h-11 pl-10 pr-10 bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm rounded-lg focus:outline-none focus:bg-surface-container-high transition-all" placeholder="Search IGN, UID or Email..." type="text" id="usr-search" oninput="renderUsers()">
     </div>
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
       <button class="usr-pill px-3 py-1.5 rounded-lg bg-surface-container-highest text-on-surface font-label-sm text-label-sm whitespace-nowrap shadow-sm" onclick="filterUsers('all',this)">All Users (0)</button>
@@ -716,7 +636,6 @@
       <span class="material-symbols-outlined text-[18px]">add</span>
       <span>Add Category</span>
     </button>
-    <p class="font-body-sm text-body-sm text-outline text-center px-2">Every match category created here shows automatically in the User App. Create tournaments and matches under it.</p>
   </div>
   <div class="flex items-center justify-between px-1">
     <span class="font-headline-sm text-headline-sm text-on-surface font-bold">All Categories&nbsp;</span>
@@ -871,7 +790,7 @@
         </div>
         <div>
           <span class="font-headline-sm text-headline-sm font-bold text-on-surface block leading-tight">Adjust Player Wallet</span>
-          <span class="font-label-sm text-label-sm text-outline" id="wallet-modal-sub">Audit Node</span>
+          <span class="font-label-sm text-label-sm text-outline" id="wallet-modal-sub">Player wallet</span>
         </div>
       </div>
       <button class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-tertiary hover:text-on-surface" onclick="hideModal('wallet-modal')">
