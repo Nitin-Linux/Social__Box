@@ -385,6 +385,8 @@
   }
 
   let auth, db;
+  let __touched = false;   // true once the user interacts with the login form
+  let __gwAuto = false;    // set when an auto-redirect or admin login is in progress
   try {
     const firebaseConfig = window.firebaseConfig;
     if (!firebaseConfig?.apiKey || !firebaseConfig?.databaseURL) {
@@ -393,9 +395,10 @@
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getDatabase(app);
-    let __touched = false;
-    try { ['pointerdown','focusin','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { __touched = true; }, { capture: true })); } catch (e) {}
-    let __gwAuto = false;
+    try { ['pointerdown','focusin','keydown','touchstart'].forEach(ev => document.addEventListener(ev, e => {
+      const t = e.target;
+      if (t && t.closest && t.closest('input, button, a, select, textarea, form')) __touched = true;
+    }, { capture: true })); } catch (e) {}
     onAuthStateChanged(auth, user => {
       if (user && !__gwAuto) {
         let __out = false;
