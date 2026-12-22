@@ -398,7 +398,7 @@
       if (user && !__gwAuto) {
         let __out = false;
         try { __out = sessionStorage.getItem('gwLoggedOut') === '1'; } catch (e) {}
-        if (__out) { try { sessionStorage.removeItem('gwLoggedOut'); } catch (e) {} return; }
+        if (__out) { try { signOut(auth); } catch (e) {} return; }
         __gwAuto = true;
         showMessage('Already logged in — opening panel...', 'success');
         setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);

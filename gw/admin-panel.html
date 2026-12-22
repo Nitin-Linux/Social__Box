@@ -985,6 +985,8 @@ function adminExit(){
     localStorage.removeItem('gwAdminToken');
     localStorage.removeItem('gw_admin_auth');
   }catch(e){}
+  try{ sessionStorage.setItem('gwLoggedOut','1'); }catch(e){}
+  try{ firebase.auth().signOut(); }catch(e){}
   toast('Admin session closed. Opening login page...','logout');
   setTimeout(function(){ window.location.href='index.html'; }, 600);
 }
