@@ -414,8 +414,19 @@
           }
           return;
         }
-        showMessage('Already logged in — opening panel...', 'success');
-        setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
+        (async () => {
+          let __banned = false;
+          try { const bs = await get(ref(db, 'users/' + user.uid + '/banned')); __banned = bs.val() === true; } catch (e) {}
+          if (__banned) {
+            try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e) {}
+            try { sessionStorage.setItem('gwLoggedOut','1'); } catch (e) {}
+            try { signOut(auth); } catch (e) {}
+            showMessage('Your account has been banned. Contact support.', 'error');
+            return;
+          }
+          showMessage('Already logged in — opening panel...', 'success');
+          setTimeout(() => { window.location.href = 'user-panel.html'; }, 400);
+        })();
       }
     });
     // Persistent session: restore login on app restart using saved credentials.
@@ -429,6 +440,15 @@
         try {
           await signInWithEmailAndPassword(auth, __se, __sp);
           __gwAuto = true;
+          let __banned2 = false;
+          try { const bs2 = await get(ref(db, 'users/' + auth.currentUser.uid + '/banned')); __banned2 = bs2.val() === true; } catch (e) {}
+          if (__banned2) {
+            try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e) {}
+            try { sessionStorage.setItem('gwLoggedOut','1'); } catch (e) {}
+            try { await signOut(auth); } catch (e) {}
+            showMessage('Your account has been banned. Contact support.', 'error');
+            return;
+          }
           showMessage('Welcome back — opening panel...', 'success');
           setTimeout(() => { if (!__touched) window.location.href = 'user-panel.html'; }, 1200);
         } catch (e) {
@@ -563,6 +583,13 @@
         showMessage('Login succeeded, but player profile is missing in Realtime Database. Contact the project admin.');
       } else {
         const profile=snapshot.val() || {};
+        if (profile.banned) {
+          try { localStorage.removeItem('gwSavedEmail'); localStorage.removeItem('gwSavedPwd'); } catch (e) {}
+          try { sessionStorage.setItem('gwLoggedOut','1'); } catch (e) {}
+          await signOut(auth);
+          showMessage('Your account has been banned. Contact support.', 'error');
+          return;
+        }
         if (rememberBox) {
           if (rememberBox.checked) localStorage.setItem('gwRememberEmail', email);
           else localStorage.removeItem('gwRememberEmail');
