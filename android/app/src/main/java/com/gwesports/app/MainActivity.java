@@ -72,6 +72,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.setInitialScale(0);
+        web.addJavascriptInterface(new GWNativeBridge(), "GWNative");
+        requestNotifPermission();
+        initPush();
         web.setWebViewClient(new GWWebViewClient(new GWWebViewClient.Listener() {
             @Override
             public void onPageStarted() {
@@ -109,6 +112,22 @@ public class MainActivity extends Activity {
         }));
         web.setWebChromeClient(new GWWebChromeClient(this));
         web.loadUrl(getString(R.string.app_url));
+    }
+
+    private void requestNotifPermission() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2001);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void initPush() {
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> GWPush.saveToken(MainActivity.this, token))
+                .addOnFailureListener(e -> {});
+        } catch (Throwable ignored) {}
     }
 
     private View buildSplash() {

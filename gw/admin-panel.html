@@ -87,6 +87,9 @@
         <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="setAdminUpi2()">
           <span class="material-symbols-outlined text-[16px]">payments</span><span>UPI ID 2</span>
         </button>
+        <button class="h-9 px-3 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="gwSetupPush()">
+          <span class="material-symbols-outlined text-[16px]">notifications_active</span><span>Push Setup</span>
+        </button>
         <button class="h-9 px-3 rounded-lg bg-secondary-container/20 text-primary hover:bg-secondary-container hover:text-on-secondary-container transition-all flex items-center gap-1.5 font-label-md text-label-md font-bold uppercase" type="button" onclick="adminExit()">
           <span class="material-symbols-outlined text-[16px]">logout</span><span>Exit</span>
         </button>
@@ -1198,7 +1201,7 @@ function notifyTournamentPlayers(tid, tname, msg){
         if(!uid) return; n++;
         db.ref('notifications/' + uid + '/n_' + at + '_' + Math.random().toString(36).slice(2,8)).set({ type:'tournament', tournamentId:tid, tournamentTitle:tname||'', message:msg, createdAt:at, read:false });
       });
-      if(n) toast('Notified ' + n + ' player' + (n>1?'s':''), 'sync');
+      if(n){ toast('Notified ' + n + ' player' + (n>1?'s':''), 'sync'); gwSendPush(tid, msg); }
     }).catch(function(){});
   }catch(e){}
 }
@@ -2116,6 +2119,69 @@ function setAdminUpi(){
     db.ref('settings/upiId').set(v).then(function(){ toast('Admin UPI ID saved \u2713'); });
   }).catch(function(e){ toast('Error: '+e.message,'error'); });
 
+}
+/* ------------- FCM push (closed-app notifications) ------------- */
+var _gwTok = null;
+function gwB64u(o){ return btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+async function gwGetAccessToken(sa){
+  try{
+    if(_gwTok && _gwTok.exp > Date.now()+60000) return _gwTok.token;
+    var now = Math.floor(Date.now()/1000);
+    var di = gwB64u({alg:'RS256',typ:'JWT'}) + '.' + gwB64u({iss:sa.client_email, scope:'https://www.googleapis.com/auth/firebase.messaging', aud:'https://oauth2.googleapis.com/token', iat:now, exp:now+3600});
+    var pk = String(sa.private_key||'').replace(/-----BEGIN PRIVATE KEY-----/,'').replace(/-----END PRIVATE KEY-----/,'').replace(/\s+/g,'');
+    var der = Uint8Array.from(atob(pk), function(ch){ return ch.charCodeAt(0); });
+    var key = await crypto.subtle.importKey('pkcs8', der.buffer, {name:'RSASSA-PKCS1-v1_5', hash:'SHA-256'}, false, ['sign']);
+    var sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(di));
+    var b = new Uint8Array(sig), s='';
+    for(var i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
+    var jwt = di + '.' + btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    var res = await fetch('https://oauth2.googleapis.com/token', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion='+encodeURIComponent(jwt)});
+    var j = await res.json();
+    if(!j.access_token) return null;
+    _gwTok = {token:j.access_token, exp:Date.now()+(((j.expires_in||3600)-120)*1000)};
+    return j.access_token;
+  }catch(e){ return null; }
+}
+async function gwSendPush(tid, msg){
+  try{
+    var sa = null;
+    try{ sa = JSON.parse(localStorage.getItem('gwFcmSA')||'null'); }catch(e){ sa = null; }
+    if(!sa || !sa.private_key || !sa.client_email || !sa.project_id) return;
+    var tok = await gwGetAccessToken(sa); if(!tok) return;
+    var sAll = await db.ref('fcmTokens').once('value'); var all = sAll.val() || {};
+    var sP = await db.ref('tournaments/'+tid+'/participants').once('value');
+    var uids = Object.keys(sP.val() || {});
+    var sent = 0;
+    for(var i=0;i<uids.length;i++){
+      var rec = all[uids[i]] || '';
+      var t = (typeof rec === 'string') ? rec : (rec && rec.token) || '';
+      if(!t || typeof t !== 'string' || t.length < 20) continue;
+      try{
+        var r = await fetch('https://fcm.googleapis.com/v1/projects/'+sa.project_id+'/messages:send', {
+          method:'POST',
+          headers:{'Authorization':'Bearer '+tok, 'Content-Type':'application/json'},
+          body: JSON.stringify({message:{token:t, notification:{title:'GW eSports', body:msg}, android:{priority:'HIGH'}}})
+        });
+        if(r.ok) sent++;
+      }catch(e){}
+    }
+    if(sent) toast('Push sent to '+sent+' device(s)', 'sync');
+  }catch(e){}
+}
+async function gwSetupPush(){
+  var cur = '';
+  try{ cur = localStorage.getItem('gwFcmSA') || ''; }catch(e){}
+  var v = await gwAsk({title:'Push Setup (FCM)', msg:'Paste the Firebase service account JSON here (Project Settings > Service accounts > Generate new private key).\nIt stays on THIS device only. Needed so tournament updates reach players even when the app is closed.', input:cur, okLabel:'Save'});
+  if(v === null) return;
+  v = String(v).trim();
+  if(!v){ localStorage.removeItem('gwFcmSA'); toast('Push setup cleared','info'); return; }
+  try{
+    var sa = JSON.parse(v);
+    if(!sa.private_key || !sa.client_email || !sa.project_id) throw new Error('private_key / client_email / project_id missing');
+    localStorage.setItem('gwFcmSA', v);
+    var t = await gwGetAccessToken(sa);
+    toast(t ? 'Push setup saved \u2713 (FCM auth OK)' : 'Saved, but FCM auth failed \u2014 check the JSON', t ? 'sync' : 'warning');
+  }catch(e){ toast('Invalid JSON: '+e.message, 'error'); }
 }
 /* ------------- admin UPI ID 2 (second QR) ------------- */
 function setAdminUpi2(){
