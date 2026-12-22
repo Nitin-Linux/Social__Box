@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
         title.setLayoutParams(tlp);
 
         TextView sub = new TextView(this);
-        sub.setText("Internet connection on karo\nphir Retry dabao");
+        sub.setText("No internet connection\nTap Retry to try again");
         sub.setTextColor(Color.parseColor("#9aa0a6"));
         sub.setTextSize(14);
         sub.setGravity(Gravity.CENTER);
@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
                     web.reload();
                 } else {
                     Toast.makeText(MainActivity.this,
-                            "Abhi bhi internet nahi hai", Toast.LENGTH_SHORT).show();
+                            "Still no internet connection", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -243,7 +243,7 @@ public class MainActivity extends Activity {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("image/*");
             startActivityForResult(
-                    Intent.createChooser(intent, "Payment screenshot select karo"),
+                    Intent.createChooser(intent, "Select payment screenshot"),
                     FILE_CHOOSER_CODE);
             return true;
         } catch (Exception e) {

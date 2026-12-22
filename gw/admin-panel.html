@@ -101,7 +101,7 @@
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="deposits" href="#" onclick="setSection('deposits');return false;"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span><span class="font-label-sm text-label-sm">Deposits</span></a>
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="payouts" href="#" onclick="setSection('payouts');return false;"><span class="material-symbols-outlined text-[20px]">payments</span><span class="font-label-sm text-label-sm">Payouts</span></a>
       <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="users" href="#" onclick="setSection('users');return false;"><span class="material-symbols-outlined text-[20px]">shield_person</span><span class="font-label-sm text-label-sm">Users</span></a>
-      <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="categories" href="#" onclick="setSection('categories');return false;"><span class="material-symbols-outlined text-[20px]">category</span><span class="font-label-sm text-label-sm">Games</span></a>
+      <a class="flex-1 min-w-[62px] min-h-[44px] px-2 py-1.5 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all" data-path="categories" href="#" onclick="setSection('categories');return false;"><span class="material-symbols-outlined text-[20px]">category</span><span class="font-label-sm text-label-sm">Match Category</span></a>
     </nav>
   </div>
 </header>
@@ -651,16 +651,16 @@
       <div class="w-7 h-7 rounded bg-secondary-container/20 flex items-center justify-center">
         <span class="material-symbols-outlined text-[16px] text-primary">category</span>
       </div>
-      <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Add New Game</span>
+      <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Add New Match Category</span>
     </div>
     <div class="flex flex-col gap-1">
-      <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Game Name</label>
+      <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Category Name</label>
       <div class="h-12 bg-surface-container-high rounded-lg px-3 flex items-center">
-        <input class="w-full bg-transparent font-body-md text-body-md text-on-surface outline-none" type="text" id="cat-name" placeholder="Free Fire / BGMI / CS etc.">
+        <input class="w-full bg-transparent font-body-md text-body-md text-on-surface outline-none" type="text" id="cat-name" placeholder="e.g. CS 2v2, BR Full Map">
       </div>
     </div>
     <div class="flex flex-col gap-1">
-      <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Game Poster (Logo/Image)</label>
+      <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Category Poster (Logo/Image)</label>
       <div class="h-12 bg-surface-container-high rounded-lg px-3 flex items-center">
         <input class="w-full bg-transparent font-body-md text-body-md text-on-surface outline-none text-xs" type="file" id="cat-poster" accept="image/*">
       </div>
@@ -668,12 +668,12 @@
     </div>
     <button class="w-full h-12 bg-secondary-container text-on-secondary-container rounded-lg font-label-lg text-label-lg uppercase tracking-wider flex items-center justify-center gap-2 active:scale-98 transition-all shadow-[0_0_14px_rgba(225,1,17,0.5)]" type="button" onclick="saveCategory()">
       <span class="material-symbols-outlined text-[18px]">add</span>
-      <span>Add Game</span>
+      <span>Add Category</span>
     </button>
-    <p class="font-body-sm text-body-sm text-outline text-center px-2">Every game added here shows automatically in the User App. (Yahi Games section hai - yahan game add karo, tournaments usi me banao.)</p>
+    <p class="font-body-sm text-body-sm text-outline text-center px-2">Every match category created here shows automatically in the User App. Create tournaments and matches under it.</p>
   </div>
   <div class="flex items-center justify-between px-1">
-    <span class="font-headline-sm text-headline-sm text-on-surface font-bold">All Games&nbsp;</span>
+    <span class="font-headline-sm text-headline-sm text-on-surface font-bold">All Categories&nbsp;</span>
     <span class="font-label-sm text-label-sm text-outline tracking-wider uppercase" id="cat-count-label">0 total</span>
   </div>
   <div class="flex flex-col gap-2.5" id="category-list"></div>
@@ -1057,7 +1057,7 @@ function renderAll(){ renderCategoryChips(); renderCategories(); fillCategorySel
 /* ---------------- categories ---------------- */
 function fillCategorySelects(){
   var cats = Object.keys(state.categories).map(function(k){ return [k, state.categories[k]]; });
-  var opts = '<option value="">\u2014 Select Game \u2014</option>';
+  var opts = '<option value="">\u2014 Select Category \u2014</option>';
   cats.forEach(function(c){ opts += '<option value="'+esc(c[0])+'">'+esc(c[1].name)+'</option>'; });
   ['tf-category','mf-category'].forEach(function(id){
     var el = document.getElementById(id);
@@ -1100,7 +1100,7 @@ function compressCatImage(file, cb){
 }
 function saveCategory(){
   var name = document.getElementById('cat-name').value.trim();
-  if(!name) return toast('Game ka naam likhein','warning');
+  if(!name) return toast('Enter category name','warning');
   if(!db) return toast('Firebase config missing','warning');
   var fEl = document.getElementById('cat-poster');
   var f = fEl && fEl.files && fEl.files[0];
@@ -1113,7 +1113,7 @@ function saveCategory(){
         if(fEl) fEl.value='';
         var pv = document.getElementById('cat-poster-preview');
         if(pv){ pv.src=''; pv.classList.add('hidden'); }
-        toast('Game added: '+name);
+        toast('Category added: '+name);
       })
       .catch(function(e){ toast('Error: '+e.message,'error'); });
   };
@@ -1134,13 +1134,13 @@ function saveCategory(){
 })();
 async function editCategory(id){
   var c = state.categories[id]; if(!c) return;
-  var n = await gwAsk({title:'Rename Game', msg:'Game ka naya naam:', input:c.name, okLabel:'Save'});
-  if(n && n.trim()){ db.ref('categories/'+id).update({name:n.trim()}).then(function(){ toast('Game updated'); }); }
+  var n = await gwAsk({title:'Rename Category', msg:'New category name:', input:c.name, okLabel:'Save'});
+  if(n && n.trim()){ db.ref('categories/'+id).update({name:n.trim()}).then(function(){ toast('Category updated'); }); }
 }
 async function deleteCategory(id){
   var c = state.categories[id]; if(!c) return;
-  if(!(await gwAsk({title:'Delete Game', msg:'Delete game "'+c.name+'"?', okLabel:'Delete'}))) return;
-  db.ref('categories/'+id).remove().then(function(){ toast('Game deleted','delete'); });
+  if(!(await gwAsk({title:'Delete Category', msg:'Delete category "'+c.name+'"?', okLabel:'Delete'}))) return;
+  db.ref('categories/'+id).remove().then(function(){ toast('Category deleted','delete'); });
 }
 function emptyState(icon, msg){
   return '<div class="bg-surface-container-low rounded-xl p-6 flex flex-col items-center gap-2 text-center shadow-md">'
@@ -1152,7 +1152,7 @@ function renderCategories(){
   var cats = Object.keys(state.categories).map(function(k){ return [k, state.categories[k]]; })
     .sort(function(a,b){ return (a[1].createdAt||0)-(b[1].createdAt||0); });
   document.getElementById('cat-count-label').innerText = cats.length + ' total';
-  if(!cats.length){ wrap.innerHTML = emptyState('category','Koi game add nahi hua abhi tak.'); return; }
+  if(!cats.length){ wrap.innerHTML = emptyState('category','No categories yet.'); return; }
   wrap.innerHTML = cats.map(function(c){
     var id = c[0], cat = c[1];
     var tn = 0, mn = 0;
@@ -1180,7 +1180,7 @@ function onFormImagePick(input){
 }
 function readTournamentForm(){
   var name = document.getElementById('tf-name').value.trim();
-  if(!name){ toast('Tournament title likhein','warning'); return null; }
+  if(!name){ toast('Enter tournament title','warning'); return null; }
   var catSel = document.getElementById('tf-category');
   var catId = catSel.value;
   var catName = (catId && state.categories[catId]) ? state.categories[catId].name : '';
@@ -1294,7 +1294,7 @@ function renderTournaments(){
     + '<div class="relative w-full h-28 rounded-lg overflow-hidden bg-surface-container-highest border border-outline-variant/30 group">'
     + imgHtml
     + '<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/30 to-transparent flex items-end justify-between p-2.5">'
-    + '<span class="px-2 py-0.5 rounded bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">photo_size_select_actual</span><span>'+esc(t.categoryName||'No Game')+'</span></span>'
+    + '<span class="px-2 py-0.5 rounded bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">photo_size_select_actual</span><span>'+esc(t.categoryName||'No Category')+'</span></span>'
     + '<button type="button" class="px-2 py-1 rounded bg-surface-container-high/90 hover:bg-secondary-container hover:text-on-secondary-container backdrop-blur-md text-on-surface font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-1 transition-all active:scale-95 shadow-sm" onclick="editTournament(\''+id+'\')"><span class="material-symbols-outlined text-[13px]">edit</span><span>Edit</span></button>'
     + '</div></div>'
     + '<div class="flex items-start justify-between gap-2"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">'+esc(t.name)+'</span>'
@@ -1327,7 +1327,7 @@ function renderTournaments(){
 function saveMatch(){
   if(!db) return toast('Firebase config missing','warning');
   var name = document.getElementById('mf-name').value.trim();
-  if(!name) return toast('Match title likhein','warning');
+  if(!name) return toast('Enter match title','warning');
   var catSel = document.getElementById('mf-category');
   var catId = catSel.value;
   var catName = (catId && state.categories[catId]) ? state.categories[catId].name : '';
@@ -1394,7 +1394,7 @@ function renderMatches(){
     var id = e[0], m = e[1];
     return '<div class="bg-surface-container-low rounded-xl p-4 flex flex-col gap-3 shadow-md">'
     + '<div class="flex items-start justify-between gap-2"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">'+esc(m.name)+'</span>'
-    + '<span class="font-body-sm text-body-sm text-tertiary">'+esc(m.categoryName||'No Game')+' \u2022 '+esc(m.date||'')+' '+esc(m.time||'')+'</span></div>'
+    + '<span class="font-body-sm text-body-sm text-tertiary">'+esc(m.categoryName||'No Category')+' \u2022 '+esc(m.date||'')+' '+esc(m.time||'')+'</span></div>'
     + statusBadge(m.status)+'</div>'
     + (m.details?'<p class="font-body-sm text-body-sm text-on-surface-variant">'+esc(m.details)+'</p>':'')
     + '<div class="grid grid-cols-3 gap-2 bg-surface-container p-3 rounded-lg">'
@@ -2101,7 +2101,7 @@ function setAdminUpi(){
   if(!db) return toast('Firebase missing','warning');
   db.ref('settings/upiId').once('value').then(async function(snap){
     var cur = snap.val() || '';
-    var v = await gwAsk({title:'Admin UPI ID 1', msg:'Phonepay1.png QR wale users ko dikhne wala UPI ID:\n(jaise gwsarkarr@ybl)\n\nQR ke liye phonepay1.png file website folder me upload karo.', input:cur, okLabel:'Save'});
+    var v = await gwAsk({title:'Admin UPI ID 1', msg:'UPI ID shown to users who get the phonepay1.png QR:\n(e.g. gwsarkarr@ybl)\n\nFor the QR, upload phonepay1.png to the website folder.', input:cur, okLabel:'Save'});
     if(v === null) return;
     v = String(v).trim();
     if(!v){
@@ -2117,7 +2117,7 @@ function setAdminUpi2(){
   if(!db) return toast('Firebase missing','warning');
   db.ref('settings/upiId2').once('value').then(async function(snap){
     var cur = snap.val() || '';
-    var v = await gwAsk({title:'Admin UPI ID 2', msg:'Doosre QR (phonepay2.png) wale users ko dikhne wala UPI ID:\n(khali chhoda to UPI ID 1 dikhegi)\n\nQR ke liye phonepay2.png file website folder me upload karo.', input:cur, okLabel:'Save'});
+    var v = await gwAsk({title:'Admin UPI ID 2', msg:'UPI ID shown to users who get the second QR (phonepay2.png):\n(if left empty, UPI ID 1 will be shown)\n\nFor the QR, upload phonepay2.png to the website folder.', input:cur, okLabel:'Save'});
     if(v === null) return;
     v = String(v).trim();
     if(!v){
